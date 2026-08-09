@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import CategoryPage from "@/app/component/category-page";
+import { getBrands, getCategories, getProducts } from "@/lib/data";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const categories = await getCategories();
+  const cat = categories.find((c) => c.slug === slug);
+  if (!cat) return { title: "Category not found" };
+
+  return {
+    title: "Products",
+    description: `Browse ${cat.name} products at Saurav Trades.`,
+    alternates: { canonical: `/category/${cat.slug}` },
+    openGraph: {
+      title: "Products",
+      description: `Browse ${cat.name} products at Saurav Trades.`,
+      url: `/category/${cat.slug}`,
+      type: "website",
+    },
+  };
+}
+
+export default async function CategoryPageRoute({ params }: Props) {
+  const { slug } = await params;
+  const [categories, brands] = await Promise.all([getCategories(), getBrands()]);
+  const cat = categories.find((c) => c.slug === slug);
+  if (!cat) notFound();
+
+  const products = await getProducts();
+
+  return (
+    <div className="pt-24 md:pt-28">
+      <CategoryPage
+        slug={slug}
+        products={products}
+        categories={categories}
+        brands={brands}
+      />
+    </div>
+  );
+}

@@ -1,137 +1,584 @@
 "use client";
 
 import Link from "next/link";
-import {
-  IconUser,
-  IconMenu2,
-  IconX,
-  IconShoppingCart,
-} from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "../cartContext";
+import { buildCategoryTree, type CategoryNode } from "@/lib/utils";
+import type { CategoryDTO } from "@/lib/types";
+import type { SessionUser } from "@/lib/auth";
+import ExploreOverlay from "../explore-overlay";
+import SearchBar from "./search-bar";
 
 const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Products", href: "#products" },
-  { label: "Testimonial", href: "#testimonial" },
-  { label: "Contact", href: "#contact" },
+  { label: "Products", href: "/products" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
-export default function Header() {
+interface Props {
+  categories: CategoryDTO[];
+  user?: SessionUser | null;
+}
+
+export default function Header({ categories, user }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileSearchHidden, setMobileSearchHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<CategoryNode | null>(null);
+  const [categoryHistory, setCategoryHistory] = useState<CategoryNode[]>([]);
+  const [mobileCatActive, setMobileCatActive] = useState<CategoryNode | null>(null);
+  const [mobileCatHistory, setMobileCatHistory] = useState<CategoryNode[]>([]);
   const { cartCount } = useCart();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
+  const exploreButtonRef = useRef<HTMLButtonElement>(null);
+  const explorePanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 10);
+      setMobileSearchHidden(window.scrollY > 60);
     };
-
-    handleScroll(); // run once on mount
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  return (
-    <header className="fixed top-0 left-0 w-full z-50">
-      <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div
-          className={`mt-2 md:mt-4 h-16 md:h-20 flex items-center justify-between rounded-2xl px-3 md:px-6 transition-all duration-300 ${
-            scrolled
-              ? "bg-white/80 backdrop-blur-3xl shadow-lg "
-              : "bg-white/60 backdrop-blur-sm"
-          }`}
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCategoriesOpen(false);
+        setActiveCategory(null);
+        setCategoryHistory([]);
+      }
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCategoriesOpen(false);
+        setActiveCategory(null);
+        setCategoryHistory([]);
+        setAccountOpen(false);
+        setExploreOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          mobileButtonRef.current?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const closeExplore = () => {
+    setExploreOpen(false);
+    setMobileMenuOpen(false);
+  };
+
+  const tree = buildCategoryTree(categories);
+
+  // Lock body scroll + focus management while explore overlay is open
+  useEffect(() => {
+    if (!exploreOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const panel = explorePanelRef.current;
+    if (panel) panel.focus();
+
+    const button = exploreButtonRef.current;
+
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !panel) return;
+      const focusables = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onTab);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onTab);
+      button?.focus();
+    };
+  }, [exploreOpen]);
+
+  const closeCategories = () => {
+    setCategoriesOpen(false);
+    setActiveCategory(null);
+    setCategoryHistory([]);
+  };
+
+  const toggleCategories = () => {
+    setCategoriesOpen((prev) => {
+      if (prev) {
+        setActiveCategory(null);
+        setCategoryHistory([]);
+      }
+      return !prev;
+    });
+  };
+
+  const drillInto = (node: CategoryNode) => {
+    setCategoryHistory((h) => (activeCategory ? [...h, activeCategory] : h));
+    setActiveCategory(node);
+  };
+
+  const drillBack = () => {
+    setActiveCategory(categoryHistory[categoryHistory.length - 1] ?? null);
+    setCategoryHistory((h) => h.slice(0, -1));
+  };
+
+  const renderDropdownEntry = (node: CategoryNode) => {
+    if (node.children.length === 0 || node.depth >= 1) {
+      return (
+        <Link
+          key={node._id}
+          href={`/category/${node.slug}`}
+          onClick={closeCategories}
+          className="block px-4 py-2.5 text-sm text-[#0E2A20] hover:bg-[#EAD9B5] hover:text-[#b45309] transition-colors"
         >
-          {/* Logo */}
-          <div className="text-lg md:text-xl font-bold tracking-wide">
-            <Link href="/">
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-cyan-600 to-blue-600">
-                Anukul
-              </span>
-            </Link>
-          </div>
+          {node.name}
+        </Link>
+      );
+    }
+    return (
+      <button
+        key={node._id}
+        type="button"
+        onClick={() => drillInto(node)}
+        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-semibold text-[#0E2A20] hover:bg-[#EAD9B5] hover:text-[#b45309] transition-colors"
+      >
+        <span>{node.name}</span>
+        <IconChevronDown
+          size={16}
+          className="rotate-[-90deg] shrink-0 text-[#948E71]"
+          aria-hidden="true"
+        />
+      </button>
+    );
+  };
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8 lg:gap-12">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="text-base font-medium text-slate-700 transition-all hover:text-cyan-600 relative group"
-              >
-                {link.label}
-                <span className="absolute -bottom-2 left-0 h-0.5 w-0 bg-linear-to-r from-cyan-600 to-blue-600 transition-all duration-300 group-hover:w-full" />
-              </Link>
-            ))}
-          </nav>
+  const currentNodes = activeCategory ? activeCategory.children : tree;
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            {/* Cart Button */}
-            <Link href="/cart">
-              <button className="relative p-2.5 rounded-xl text-slate-700 hover:text-cyan-600 glass-light hover:bg-white/80 transition-all">
-                <IconShoppingCart size={20} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-linear-to-r from-cyan-600 to-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
-                    {cartCount}
-                  </span>
+  const renderMobileCategory = (node: CategoryNode) => {
+    if (node.children.length === 0 || node.depth >= 1) {
+      return (
+        <Link
+          key={node._id}
+          href={`/category/${node.slug}`}
+          onClick={() => setMobileMenuOpen(false)}
+          className="block px-4 py-3 rounded-xl text-[#F3E3C5] font-medium hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] transition-all"
+        >
+          {node.name}
+        </Link>
+      );
+    }
+    return (
+      <button
+        key={node._id}
+        type="button"
+        onClick={() => {
+          setMobileCatHistory((h) => (mobileCatActive ? [...h, mobileCatActive] : h));
+          setMobileCatActive(node);
+        }}
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-left text-[#F3E3C5] font-medium hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] transition-all"
+      >
+        <span>{node.name}</span>
+        <IconChevronDown
+          size={16}
+          className="rotate-[-90deg] shrink-0 text-[#CDBB91]"
+          aria-hidden="true"
+        />
+      </button>
+    );
+  };
+
+  const navItemClass =
+    "text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F3E3C5] hover:text-[#fdba74] transition-colors py-1.5 border-b-2 border-transparent hover:border-[#fdba74]";
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 left-0 w-full z-50 ${
+          scrolled ? "shadow-md shadow-black/25" : ""
+        }`}
+      >
+        <div className="bg-[#123A2B]/95 backdrop-blur border-b border-[#F3EAD4]/10 transition-colors">
+          <div className="mx-auto max-w-7xl px-4 md:px-6 flex flex-col lg:block">
+            {/* Row 1 — Logo | Search (desktop) | Actions */}
+            <div className="order-2 flex items-center justify-between gap-3 md:gap-5 h-14 md:h-16">
+              {/* Logo */}
+              <div className="shrink-0">
+                <Link href="/" aria-label="Saurav Trades home" className="inline-flex items-center">
+                  <Image
+                    src="/navlogo.png"
+                    alt="Saurav Trades"
+                    width={1408}
+                    height={768}
+                    priority
+                    className="h-9 w-auto md:h-10"
+                  />
+                </Link>
+              </div>
+
+              {/* Desktop Search */}
+              <div className="hidden lg:block flex-1 max-w-2xl mx-auto">
+                <SearchBar categories={categories} />
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center gap-1 md:gap-2 justify-end shrink-0">
+                {/* Account */}
+                {user ? (
+                  <div ref={accountRef} className="relative">
+                    <button
+                      onClick={() => setAccountOpen((prev) => !prev)}
+                      aria-haspopup="menu"
+                      aria-expanded={accountOpen}
+                      aria-label={`Account: ${user.name}`}
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                    >
+                      <span className="relative inline-block w-8 h-8 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                        {user.picture ? (
+                          <Image
+                            src={user.picture}
+                            alt=""
+                            fill
+                            sizes="36px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <span className="w-full h-full flex items-center justify-center text-[#F3E3C5] text-sm font-bold uppercase">
+                            {user.name.charAt(0)}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+
+                    {accountOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Account menu"
+                        className="absolute right-0 top-full pt-4 w-64"
+                      >
+                        <div className="rounded-2xl bg-[#F3EAD4] shadow-xl border border-[#0E2A20]/10 py-3">
+                          <div className="px-5 pb-3 border-b border-[#0E2A20]/10">
+                            <p className="text-sm font-bold text-[#0E2A20] truncate">
+                              {user.name}
+                            </p>
+                            <p className="text-xs text-[#57534e] truncate mt-0.5">
+                              {user.email}
+                            </p>
+                          </div>
+                          <div className="pt-2 px-2">
+                            <a
+                              href="/api/auth/logout?next=/"
+                              role="menuitem"
+                              className="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-[#be123c] hover:bg-[#fff1f2] transition-colors"
+                            >
+                              Sign out
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    aria-label="Sign in"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                  >
+                    <IconUser size={20} aria-hidden="true" />
+                  </Link>
                 )}
-              </button>
-            </Link>
 
-            {/* Contact Button - Desktop */}
-            <div className="hidden sm:block">
-              <Link href="#contact">
-                <button className="p-2.5 rounded-xl text-slate-700 hover:text-cyan-600 glass-light hover:bg-white/80 transition-all flex items-center gap-2">
-                  <IconUser size={20} />
-                  <span className="hidden lg:inline">Contact Us</span>
+                {/* Cart Button */}
+                <Link
+                  href="/cart"
+                  aria-label={`View cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                  className="group relative inline-flex flex-col items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                >
+                  <span className="relative inline-flex">
+                    <IconShoppingCartFilled size={22} aria-hidden="true" />
+                    {cartCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 -left-2 min-w-[18px] h-[18px] px-0.5 rounded-full bg-[#fdba74] text-[#b45309] text-[10px] font-bold leading-[18px] text-center ring-2 ring-[#123A2B]"
+                      >
+                        {cartCount > 99 ? "99+" : cartCount}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hidden md:block text-[10px] font-medium leading-none mt-1 tracking-wide">
+                    Cart
+                  </span>
+                </Link>
+
+                {/* Mobile menu button */}
+                <button
+                  ref={mobileButtonRef}
+                  onClick={() => {
+                    setMobileMenuOpen(!mobileMenuOpen);
+                    setMobileCatActive(null);
+                    setMobileCatHistory([]);
+                  }}
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={mobileMenuOpen}
+                  className="lg:hidden inline-flex items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                >
+                  {mobileMenuOpen ? (
+                    <IconX size={22} aria-hidden="true" />
+                  ) : (
+                    <IconMenu2 size={22} aria-hidden="true" />
+                  )}
                 </button>
-              </Link>
+              </div>
             </div>
 
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-slate-700 hover:text-cyan-600 glass-light hover:bg-white/80 transition-all"
+            {/* Row 2 — Mobile Search (top on mobile, slides away on scroll) */}
+            <div
+              className={`order-1 lg:hidden transition-all duration-300 ease-in-out ${
+                mobileSearchHidden
+                  ? "overflow-hidden max-h-0 pb-0 opacity-0"
+                  : "overflow-visible max-h-24 pb-3 opacity-100"
+              }`}
             >
-              {mobileMenuOpen ? <IconX size={24} /> : <IconMenu2 size={24} />}
-            </button>
+              <SearchBar
+                categories={categories}
+                onNavigate={() => setMobileMenuOpen(false)}
+              />
+            </div>
+          </div>
+
+          {/* Row 3 — Desktop Navigation */}
+          <div className="hidden lg:block border-t border-[#F3EAD4]/10">
+            <div className="mx-auto max-w-7xl px-6">
+              <nav className="flex items-center gap-4 lg:gap-6 h-11">
+                {/* Explore toggle */}
+                <button
+                  ref={exploreButtonRef}
+                  onClick={() => setExploreOpen((prev) => !prev)}
+                  aria-haspopup="dialog"
+                  aria-expanded={exploreOpen}
+                  aria-controls="explore-overlay"
+                  className={`${navItemClass} flex items-center gap-1 cursor-pointer ${
+                    exploreOpen ? "text-[#fdba74] border-[#fdba74]" : ""
+                  }`}
+                >
+                  Explore
+                  <IconChevronDown
+                    size={14}
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${
+                      exploreOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {navLinks.map((link) => (
+                  <Link key={link.label} href={link.href} className={navItemClass}>
+                    {link.label}
+                  </Link>
+                ))}
+
+                {/* Categories dropdown */}
+                <div ref={dropdownRef} className="relative">
+                  <button
+                    type="button"
+                    onMouseEnter={() => setCategoriesOpen(true)}
+                    onClick={toggleCategories}
+                    aria-haspopup="true"
+                    aria-expanded={categoriesOpen}
+                    className={`${navItemClass} flex items-center gap-1 cursor-pointer`}
+                  >
+                    Categories
+                    <IconChevronDown
+                      size={14}
+                      aria-hidden="true"
+                      className={`transition-transform duration-200 ${
+                        categoriesOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {categoriesOpen && (
+                    <div className="absolute left-0 top-full pt-4 w-64 z-10">
+                      <div className="rounded-2xl bg-[#F3EAD4] shadow-xl border border-[#0E2A20]/10 py-2 max-h-[min(72vh,28rem)] overflow-y-auto overflow-x-hidden">
+                        {activeCategory && (
+                          <div className="flex items-center gap-1 px-3 pb-1.5 mb-1 border-b border-[#0E2A20]/10">
+                            <button
+                              type="button"
+                              onClick={drillBack}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+                            >
+                              <IconChevronDown
+                                size={14}
+                                className="rotate-90"
+                                aria-hidden="true"
+                              />
+                              {categoryHistory.length ? "Back" : "All Categories"}
+                            </button>
+                            <span className="text-xs text-[#948E71] truncate">
+                              {activeCategory.name}
+                            </span>
+                          </div>
+                        )}
+                        {currentNodes.length === 0 ? (
+                          <p className="px-4 py-3 text-sm text-[#948E71]">
+                            No categories yet
+                          </p>
+                        ) : (
+                          currentNodes.map((node) => renderDropdownEntry(node))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </nav>
+            </div>
           </div>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-2 bg-white/90 backdrop-blur-xl rounded-2xl overflow-hidden shadow-xl border border-slate-200/50 animate-in slide-in-from-top duration-300">
+          <div className="lg:hidden bg-[#123A2B]/95 backdrop-blur-xl border-b border-[#F3EAD4]/10 shadow-lg max-h-[calc(100dvh-8rem)] overflow-y-auto">
             <nav className="p-4 space-y-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-3 rounded-xl text-slate-700 font-medium hover:bg-cyan-50 hover:text-cyan-600 transition-all"
+                  className="block px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#F3E3C5] hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] rounded-xl transition-all"
                 >
                   {link.label}
                 </Link>
               ))}
-            </nav>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setExploreOpen(true);
+                }}
+                className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#fdba74] bg-[#F3E3C5]/5 rounded-xl transition-all"
+              >
+                Explore
+                <IconCompass size={18} aria-hidden="true" />
+              </button>
+              <div className="mt-2 rounded-2xl bg-[#0E2A20]/70 p-2">
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#fdba74]">
+                    Categories
+                  </span>
+                  {mobileCatActive && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileCatActive(mobileCatHistory[mobileCatHistory.length - 1] ?? null);
+                        setMobileCatHistory((h) => h.slice(0, -1));
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#CDBB91] hover:text-[#F3E3C5] transition-colors"
+                    >
+                      <IconChevronDown size={14} className="rotate-90" aria-hidden="true" />
+                      Back
+                    </button>
+                  )}
+                </div>
+                <div className="pl-2">
+                  {(mobileCatActive ? mobileCatActive.children : tree).map((node) =>
+                    renderMobileCategory(node)
+                  )}
+                </div>
+              </div>
 
-            <div className="p-4 pt-0 border-t border-slate-200 space-y-2">
-              <Link href="/cart" onClick={() => setMobileMenuOpen(false)}>
-                <button className="w-full flex items-center justify-center gap-2 p-3 rounded-xl glass-light hover:bg-cyan-50 transition-all text-slate-700 hover:text-cyan-600">
-                  <IconShoppingCart size={20} />
+              <div className="pt-3 space-y-2">
+                {user ? (
+                  <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#F3E3C5]/10">
+                    {user.picture ? (
+                      <Image
+                        src={user.picture}
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="rounded-full object-cover ring-2 ring-[#fdba74]/50"
+                      />
+                    ) : (
+                      <span className="w-9 h-9 rounded-full bg-[#0E2A20] text-[#F3E3C5] text-sm font-bold flex items-center justify-center uppercase">
+                        {user.name.charAt(0)}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#F3E3C5] truncate">{user.name}</p>
+                      <p className="text-xs text-[#CDBB91] truncate">{user.email}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#F3E3C5]/10 text-[#F3E3C5] font-semibold hover:bg-[#F3E3C5]/20 transition-all"
+                  >
+                    <IconUser size={20} aria-hidden="true" />
+                    Sign In
+                  </Link>
+                )}
+                <Link
+                  href="/cart"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#d97706] text-[#0E2A20] hover:bg-[#fdba74] transition-all"
+                >
+                  <IconShoppingCartFilled size={20} aria-hidden="true" />
                   Cart ({cartCount})
-                </button>
-              </Link>
-              <Link href="#contact" onClick={() => setMobileMenuOpen(false)}>
-                <button className="w-full flex items-center justify-center gap-2 p-3 rounded-xl glass-light hover:bg-cyan-50 transition-all text-slate-700 hover:text-cyan-600">
-                  <IconUser size={20} />
-                  Contact Us
-                </button>
-              </Link>
-            </div>
+                </Link>
+              </div>
+            </nav>
           </div>
         )}
-      </div>
-    </header>
+      </header>
+
+      {/* Explore Overlay */}
+      {exploreOpen && (
+        <div
+          id="explore-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Explore Saurav Trades"
+          className="fixed inset-0 z-[70]"
+        >
+          <div
+            className="explore-backdrop absolute inset-0 bg-[#0A1F16]/60 backdrop-blur-md"
+            onClick={closeExplore}
+          />
+          <div className="relative flex items-start justify-center w-full h-full p-3 sm:p-5 md:p-8 lg:p-12">
+            <div ref={explorePanelRef} className="explore-panel w-full max-w-5xl max-h-full overflow-y-auto bg-[#EEDFC0] rounded-3xl shadow-2xl shadow-black/40 border border-[#F3EAD4]/40 outline-none">
+              <ExploreOverlay categories={categories} onClose={closeExplore} />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
-} 
+}

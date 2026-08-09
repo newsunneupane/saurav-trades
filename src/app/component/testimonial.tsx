@@ -1,6 +1,5 @@
-"use client";
-
 import { Star, Quote } from "lucide-react";
+import Image from "next/image";
 
 const testimonials = [
   {
@@ -8,48 +7,48 @@ const testimonials = [
     role: "Business Owner",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Rajesh",
     rating: 5,
-    text: "Excellent service! They repaired my laptop within 2 days and it works perfectly now. The staff was very professional and the pricing was fair."
+    text: "Excellent service! They repaired my laptop within 2 days and it works perfectly now. The staff was very professional and the pricing was fair.",
   },
   {
     name: "Sita Sharma",
     role: "Teacher",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sita",
     rating: 5,
-    text: "Bought a mixer grinder from Anukul and I'm extremely satisfied. Quality products at reasonable prices. Highly recommend!"
+    text: "Bought a mixer grinder from Saurav Trades and I'm extremely satisfied. Quality products at reasonable prices. Highly recommend!",
   },
   {
     name: "Anil Thapa",
     role: "Engineer",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Anil",
     rating: 5,
-    text: "Best electronics shop in town! They have a wide range of products and their repair service is top-notch. Very satisfied with their work."
+    text: "Best electronics shop in town! They have a wide range of products and their repair service is top-notch. Very satisfied with their work.",
   },
   {
     name: "Priya Gurung",
     role: "Student",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Priya",
     rating: 4,
-    text: "Great experience buying my water purifier from here. The team explained everything clearly and installation was smooth."
+    text: "Great experience buying my water purifier from here. The team explained everything clearly and installation was smooth.",
   },
   {
     name: "Mohan Rai",
     role: "Shopkeeper",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Mohan",
     rating: 5,
-    text: "I've been a regular customer for 3 years. Their after-sales service is excellent and they always stand behind their products."
+    text: "I've been a regular customer for 3 years. Their after-sales service is excellent and they always stand behind their products.",
   },
   {
     name: "Sunita Tamang",
     role: "Homemaker",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sunita",
     rating: 5,
-    text: "Very helpful staff! They guided me through choosing the right products for my home. Quality is excellent and prices are competitive."
-  }
+    text: "Very helpful staff! They guided me through choosing the right products for my home. Quality is excellent and prices are competitive.",
+  },
 ];
 
 export default function Testimonials() {
   return (
-    <section id="testimonial" className="py-12 sm:py-16 relative overflow-hidden bg-gradient-to-b from-white to-slate-50">
+    <section id="testimonial" className="py-12 sm:py-16 relative overflow-hidden bg-linear-to-b from-[#F3EAD4] to-[#F0DFC2]">
       {/* Background Blobs */}
       <div className="ocean-blob ocean-blob-1" />
       <div className="ocean-blob ocean-blob-2" />
@@ -57,29 +56,27 @@ export default function Testimonials() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600">
-              Customer Reviews
-            </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#0E2A20]">
+            Customer Reviews
           </h2>
-          <p className="mt-4 text-lg text-slate-600">
+          <p className="mt-4 text-lg text-[#57534e]">
             See what our happy customers have to say
           </p>
         </div>
 
         {/* Testimonials Scroll Container */}
         <div className="overflow-x-auto hide-scrollbar pb-6 -mx-4 sm:mx-0 px-4 sm:px-0">
-          <div className="flex gap-4 sm:gap-6" style={{ minWidth: 'min-content' }}>
+          <div className="flex gap-4 sm:gap-6" style={{ minWidth: "min-content" }}>
             {testimonials.map((testimonial, idx) => (
               <div
                 key={idx}
-                className="glass-light rounded-2xl sm:rounded-3xl p-5 sm:p-6 hover:shadow-xl transition-all duration-300 active:scale-95 touch-manipulation shrink-0"
-                style={{ width: '280px' }}
+                className="bg-[#123A2B] rounded-2xl sm:rounded-3xl p-5 sm:p-6 hover:shadow-2xl hover:shadow-green-900/20 transition-all duration-300 active:scale-95 touch-manipulation shrink-0"
+                style={{ width: "280px" }}
               >
                 {/* Quote Icon */}
                 <div className="mb-4">
-                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600">
-                    <Quote size={20} className="text-white" />
+                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F3E3C5]/10">
+                    <Quote size={16} className="text-[#fb923c]" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -89,32 +86,37 @@ export default function Testimonials() {
                     <Star
                       key={i}
                       size={16}
+                      aria-hidden="true"
                       className={
                         i < testimonial.rating
-                          ? 'fill-yellow-400 text-yellow-400'
-                          : 'text-slate-300'
+                          ? "fill-[#fbbf24] text-[#fbbf24]"
+                          : "text-[#F3E3C5]/20"
                       }
                     />
                   ))}
                 </div>
 
                 {/* Testimonial Text */}
-                <p className="text-slate-700 text-sm leading-relaxed mb-4">
-                  "{testimonial.text}"
+                <p className="text-[#F2E2C4] text-sm leading-relaxed mb-4">
+                  &ldquo;{testimonial.text}&rdquo;
                 </p>
 
                 {/* User Info */}
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-200">
-                  <img
+                <div className="flex items-center gap-3 pt-4 border-t border-[#F3E3C5]/10">
+                  <Image
                     src={testimonial.image}
                     alt={testimonial.name}
-                    className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-100 to-blue-100"
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    unoptimized
+                    className="w-10 h-10 rounded-full bg-[#F3E3C5]/10 shrink-0"
                   />
                   <div>
-                    <h4 className="font-semibold text-slate-800 text-sm">
+                    <h4 className="font-semibold text-[#F3E3C5] text-sm">
                       {testimonial.name}
                     </h4>
-                    <p className="text-xs text-slate-500">{testimonial.role}</p>
+                    <p className="text-xs text-[#D2C096]">{testimonial.role}</p>
                   </div>
                 </div>
               </div>

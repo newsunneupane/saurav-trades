@@ -3,8 +3,8 @@ import { NextRequest } from "next/server";
 const apiKey = process.env.BREVO_API_KEY;
 const sender = process.env.BREVO_SENDER;
 const brevoEmail = process.env.BREVO_EMAIL;
-const receiverEmail = process.env.RECIEVER_EMAIL;
-const receiverName = process.env.RECIEVER_NAME;
+const receiverEmail = process.env.RECEIVER_EMAIL || process.env.RECIEVER_EMAIL;
+const receiverName = process.env.RECEIVER_NAME || process.env.RECIEVER_NAME;
 
 interface Product {
   name: string;
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
         to: [
           {
             email: receiverEmail,
-            name: receiverName || "Anukul",
+            name: receiverName || "Saurav Trades",
           },
         ],
         subject: `🛒 New Order from ${customerName}`,
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
           <tr>
             <td style="padding:28px 28px 24px 28px;text-align:center">
               <h1 style="margin:0;font-size:28px;background:linear-gradient(90deg,#06b6d4,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#06b6d4;font-family:Arial,sans-serif">
-                Anukul Electronics
+                Saurav Trades
               </h1>
               <p style="margin:6px 0 0 0;color:#64748b;font-size:14px;font-family:Arial,sans-serif">
                 🎉 New Order Received
@@ -143,10 +143,10 @@ export async function POST(req: NextRequest) {
           <tr>
             <td style="padding:0 28px 28px 28px;text-align:center">
               <p style="margin:0 0 6px 0;font-size:12px;color:#64748b;font-family:Arial,sans-serif">
-                This order was placed through Anukul Website
+                This order was placed through the Saurav Trades website
               </p>
               <p style="margin:0;font-size:12px;color:#64748b;font-family:Arial,sans-serif">
-                🌐 anukul.com
+                🌐 sauravtrades.com
               </p>
             </td>
           </tr>
@@ -173,9 +173,9 @@ export async function POST(req: NextRequest) {
       { message: "Order placed successfully! We'll contact you soon." },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return Response.json(
-      { message: "Server error", error: error.message },
+      { message: "Server error", error: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     );
   }

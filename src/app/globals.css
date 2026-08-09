@@ -1,25 +1,33 @@
 @import "tailwindcss";
 
-/* Ocean Light Theme - Glassy Design System */
+/* Organic Market Theme - Cream / Forest Green / Amber */
 :root {
-  /* Ocean Light Theme Colors */
-  --ocean-primary: #0891b2;
-  --ocean-primary-light: #06b6d4;
-  --ocean-primary-dark: #0e7490;
-  --ocean-secondary: #0ea5e9;
-  --ocean-accent: #3b82f6;
-  --ocean-surface: #f0f9ff;
-  --ocean-surface-light: #f8fafc;
-  --ocean-text: #0f172a;
-  --ocean-text-secondary: #475569;
-  --ocean-text-muted: #64748b;
-  --ocean-border: rgba(14, 116, 144, 0.15);
-  --ocean-glow: rgba(8, 145, 178, 0.25);
-  
+  /* Core palette */
+  --ocean-primary: #0E2A20;        /* deep forest green */
+  --ocean-primary-light: #123A2B;  /* card green */
+  --ocean-primary-dark: #0A1F16;   /* hover / deep footer green */
+  --ocean-secondary: #2a5a44;
+  --ocean-accent: #fdba74;         /* orange accent (CTAs, icons) */
+  --ocean-accent-dark: #f59e0b;
+
+  /* Surfaces */
+  --ocean-surface: #EAD9B5;        /* cream background */
+  --ocean-surface-light: #F3EAD4;  /* cream white */
+  --ocean-surface-card: #123A2B;   /* solid dark green card */
+
+  /* Text */
+  --ocean-text: #1c332a;           /* deep forest on cream */
+  --ocean-text-secondary: #57534e;
+  --ocean-text-muted: #78716c;
+
+  /* Lines & glow */
+  --ocean-border: rgba(14, 42, 32, 0.18);
+  --ocean-glow: rgba(253, 186, 116, 0.2);
+
   /* Gradients */
-  --ocean-gradient: linear-gradient(135deg, #e0f2fe 0%, #e0e7ff 50%, #f0f9ff 100%);
-  --ocean-gradient-card: linear-gradient(135deg, rgba(240, 249, 255, 0.9) 0%, rgba(224, 242, 254, 0.85) 100%);
-  --ocean-shimmer: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+  --ocean-gradient: linear-gradient(135deg, #F2E2C6 0%, #F0DFC2 50%, #F3EAD4 100%);
+  --ocean-gradient-card: linear-gradient(135deg, rgba(248, 240, 220, 0.95) 0%, rgba(238, 226, 200, 0.9) 100%);
+  --ocean-shimmer: linear-gradient(120deg, transparent 0%, rgba(243, 234, 216, 0.55) 50%, transparent 100%);
 }
 
 * {
@@ -55,70 +63,116 @@ body {
   display: none;
 }
 
-/* Glassy Component Styles */
+/* Hide scrollbars on mobile / touch devices, keep them on desktop */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  html,
+  body,
+  * {
+    scrollbar-width: none !important;
+    scrollbar-color: transparent !important;
+    -ms-overflow-style: none !important;
+  }
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+  }
+}
+
+/* Small colorful scrollbar for the mobile brands list (overrides the hide rule) */
+.brand-scrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: #fdba74 rgba(243, 234, 212, 0.35) !important;
+}
+
+.brand-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+  background: rgba(243, 234, 212, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+.brand-scrollbar::-webkit-scrollbar-track {
+  background: rgba(243, 234, 212, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+.brand-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fdba74, #f59e0b) !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+.brand-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
+}
+
+/* Glassy Component Styles (cream glass) */
 .glass {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(248, 240, 220, 0.72);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 8px 32px 0 rgba(8, 145, 178, 0.1);
+  border: 1px solid rgba(243, 227, 197, 0.6);
+  box-shadow: 0 8px 32px 0 rgba(14, 42, 32, 0.1);
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(248, 239, 216, 0.88);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px 0 rgba(8, 145, 178, 0.15);
+  border: 1px solid rgba(243, 227, 197, 0.7);
+  box-shadow: 0 8px 32px 0 rgba(14, 42, 32, 0.12);
 }
 
 .glass-light {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(248, 240, 220, 0.55);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 24px 0 rgba(8, 145, 178, 0.08);
+  border: 1px solid rgba(243, 227, 197, 0.5);
+  box-shadow: 0 4px 24px 0 rgba(14, 42, 32, 0.07);
 }
 
 .glass-ocean {
-  background: linear-gradient(135deg, 
-    rgba(224, 242, 254, 0.7) 0%, 
-    rgba(186, 230, 253, 0.6) 100%);
+  background: linear-gradient(135deg,
+    rgba(214, 231, 214, 0.7) 0%,
+    rgba(187, 223, 199, 0.6) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(14, 165, 233, 0.3);
-  box-shadow: 0 8px 32px 0 rgba(8, 145, 178, 0.15);
+  border: 1px solid rgba(14, 42, 32, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(14, 42, 32, 0.12);
 }
 
 .glass-dark {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(243, 227, 197, 0.08);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(243, 227, 197, 0.14);
 }
 
-/* Ocean Glow Effects */
+/* Accent Glow Effects */
 .ocean-glow {
-  box-shadow: 0 0 40px rgba(8, 145, 178, 0.2),
-              0 0 80px rgba(8, 145, 178, 0.1);
+  box-shadow: 0 0 40px rgba(253, 186, 116, 0.18),
+              0 0 80px rgba(253, 186, 116, 0.1);
 }
 
 .ocean-glow-sm {
-  box-shadow: 0 0 20px rgba(8, 145, 178, 0.15);
+  box-shadow: 0 0 20px rgba(253, 186, 116, 0.16);
 }
 
-/* Animated Background Blobs */
+/* Animated Background Blobs (soft cream/green/orange) */
 .ocean-blob {
   position: absolute;
   border-radius: 50%;
   filter: blur(60px);
-  opacity: 0.3;
+  opacity: 0.35;
   z-index: -1;
   animation: float 20s ease-in-out infinite;
 }
 
 .ocean-blob-1 {
-  background: linear-gradient(135deg, #bae6fd, #7dd3fc);
+  background: linear-gradient(135deg, #fed7aa, #fdba74);
   width: 400px;
   height: 400px;
   top: -100px;
@@ -127,7 +181,7 @@ body {
 }
 
 .ocean-blob-2 {
-  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  background: linear-gradient(135deg, #bbf7d0, #86efac);
   width: 350px;
   height: 350px;
   bottom: -80px;
@@ -136,7 +190,7 @@ body {
 }
 
 .ocean-blob-3 {
-  background: linear-gradient(135deg, #e0f2fe, #ddd6fe);
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
   width: 300px;
   height: 300px;
   top: 50%;
@@ -150,13 +204,13 @@ body {
   position: absolute;
   border-radius: 50%;
   filter: blur(100px);
-  opacity: 0.1;
+  opacity: 0.12;
   z-index: -1;
   animation: float 25s ease-in-out infinite;
 }
 
 .footer-blob-1 {
-  background: linear-gradient(45deg, #06b6d4, #3b82f6);
+  background: linear-gradient(45deg, #fdba74, #fb923c);
   width: 600px;
   height: 600px;
   top: -200px;
@@ -165,7 +219,7 @@ body {
 }
 
 .footer-blob-2 {
-  background: linear-gradient(45deg, #3b82f6, #6366f1);
+  background: linear-gradient(45deg, #22c55e, #16a34a);
   width: 500px;
   height: 500px;
   bottom: -150px;
@@ -211,4 +265,58 @@ body {
   animation: shimmer 3s infinite;
 }
 
+/* Explore overlay */
+@keyframes explore-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
+@keyframes explore-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.explore-backdrop {
+  animation: explore-fade-in 0.22s ease-out;
+}
+
+.explore-panel {
+  animation: explore-pop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Floating back-to-top button */
+.back-to-top {
+  animation: back-to-top-pop-in 0.3s ease-out;
+}
+
+@keyframes back-to-top-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ocean-blob,
+  .footer-blob,
+  .shimmer::before,
+  .explore-backdrop,
+  .explore-panel,
+  .back-to-top {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

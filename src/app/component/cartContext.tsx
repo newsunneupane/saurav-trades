@@ -1,76 +1,108 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 
-export interface Product {
+export interface CartProduct {
+  productId: string;
   name: string;
+  slug: string;
   imageurl: string;
+  price: number;
+  mrp?: number;
   category: string;
 }
 
+export interface CartLine extends CartProduct {
+  quantity: number;
+}
+
 interface CartContextType {
-  cart: Product[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (productName: string) => void;
+  cart: CartLine[];
+  addToCart: (product: CartProduct, quantity?: number) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: string) => void;
   clearCart: () => void;
-  isInCart: (productName: string) => boolean;
+  isInCart: (productId: string) => boolean;
   cartCount: number;
+  subtotal: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<Product[]>([]);
+  const [cart, setCart] = useState<CartLine[]>([]);
 
-  // Load cart from localStorage on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem("anukul-cart");
-    if (savedCart) {
-      try {
-        setCart(JSON.parse(savedCart));
-      } catch (error) {
-        console.error("Error loading cart:", error);
+    try {
+      const savedCart = localStorage.getItem("saurav-cart");
+      if (savedCart) {
+        const timer = setTimeout(() => {
+          setCart(JSON.parse(savedCart));
+        }, 0);
+        return () => clearTimeout(timer);
       }
+    } catch (error) {
+      console.error("Error loading cart:", error);
     }
   }, []);
 
-  // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem("anukul-cart", JSON.stringify(cart));
+    try {
+      localStorage.setItem("saurav-cart", JSON.stringify(cart));
+    } catch (error) {
+      console.error("Error saving cart:", error);
+    }
   }, [cart]);
 
-  const addToCart = (product: Product) => {
+  const addToCart = useCallback((product: CartProduct, quantity = 1) => {
     setCart((prev) => {
-      // Check if product already exists
-      const exists = prev.some((p) => p.name === product.name);
-      if (exists) {
-        return prev; // Don't add duplicates
+      const existing = prev.find((p) => p.productId === product.productId);
+      if (existing) {
+        return prev.map((p) =>
+          p.productId === product.productId
+            ? { ...p, quantity: Math.min(p.quantity + quantity, 99) }
+            : p
+        );
       }
-      return [...prev, product];
+      return [...prev, { ...product, quantity: Math.min(Math.max(1, quantity), 99) }];
     });
-  };
+  }, []);
 
-  const removeFromCart = (productName: string) => {
-    setCart((prev) => prev.filter((p) => p.name !== productName));
-  };
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
+    setCart((prev) =>
+      prev
+        .map((p) => (p.productId === productId ? { ...p, quantity: Math.max(0, quantity) } : p))
+        .filter((p) => p.quantity > 0)
+    );
+  }, []);
 
-  const clearCart = () => {
+  const removeFromCart = useCallback((productId: string) => {
+    setCart((prev) => prev.filter((p) => p.productId !== productId));
+  }, []);
+
+  const clearCart = useCallback(() => {
     setCart([]);
-  };
+  }, []);
 
-  const isInCart = (productName: string) => {
-    return cart.some((p) => p.name === productName);
-  };
+  const isInCart = useCallback(
+    (productId: string) => cart.some((p) => p.productId === productId),
+    [cart]
+  );
+
+  const cartCount = cart.reduce((sum, p) => sum + p.quantity, 0);
+  const subtotal = cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
         cart,
         addToCart,
+        updateQuantity,
         removeFromCart,
         clearCart,
         isInCart,
-        cartCount: cart.length,
+        cartCount,
+        subtotal,
       }}
     >
       {children}
