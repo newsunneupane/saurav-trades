@@ -28,6 +28,7 @@ const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim(
 export default function CartView({ user }: Props) {
   const { cart, updateQuantity, removeFromCart, clearCart, subtotal } = useCart();
   const [customerName, setCustomerName] = useState(user?.name ?? "");
+  const [customerBusiness, setCustomerBusiness] = useState(user?.businessName ?? "");
   const [customerEmail, setCustomerEmail] = useState(user?.email ?? "");
   const [customerPhone, setCustomerPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,6 +85,10 @@ export default function CartView({ user }: Props) {
       setSubmitStatus({ type: "error", message: "Please enter your name" });
       return;
     }
+    if (!customerBusiness.trim()) {
+      setSubmitStatus({ type: "error", message: "Please enter your business name" });
+      return;
+    }
     if (!customerEmail.trim() || !isValidEmail(customerEmail)) {
       setSubmitStatus({ type: "error", message: "Please enter a valid email" });
       return;
@@ -113,6 +118,7 @@ export default function CartView({ user }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName: customerName.trim(),
+          customerBusiness: customerBusiness.trim(),
           customerEmail: customerEmail.trim(),
           customerPhone: customerPhone.trim(),
           items,
@@ -138,6 +144,9 @@ export default function CartView({ user }: Props) {
           `Hello ${storeName},\n` +
           `New order #${orderRef}\n` +
           `From: ${customerName.trim()}\n` +
+          (customerBusiness.trim()
+            ? `Business: ${customerBusiness.trim()}\n`
+            : "") +
           `Email: ${customerEmail.trim()}\n` +
           `Phone: ${customerPhone.trim()}\n\n` +
           `Items:\n${lines}\n\n` +
@@ -160,6 +169,7 @@ export default function CartView({ user }: Props) {
           });
         }
         setCustomerName("");
+        setCustomerBusiness("");
         setCustomerEmail("");
         setCustomerPhone("");
         clearCart();
@@ -181,7 +191,7 @@ export default function CartView({ user }: Props) {
   };
 
   return (
-    <div className="min-h-screen pt-32 sm:pt-40 pb-16 bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4] overflow-x-hidden w-full">
+    <div className="min-h-screen pt-32 sm:pt-40 pb-16 bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4] relative overflow-hidden w-full">
       <div className="ocean-blob ocean-blob-1" />
       <div className="ocean-blob ocean-blob-2" />
 
@@ -462,6 +472,24 @@ export default function CartView({ user }: Props) {
                       onChange={(e) => setCustomerName(e.target.value)}
                       className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[#F3EAD4] text-[#1c332a] border border-transparent focus:ring-2 focus:ring-[#fdba74]/70 focus:border-transparent focus:outline-none transition-all text-sm sm:text-base"
                       placeholder="Enter your full name"
+                      required
+                    />
+                  </div>
+
+                  <div className="w-full">
+                    <label
+                      htmlFor="businessName"
+                      className="block text-xs sm:text-sm font-medium text-[#F2E2C4] mb-2"
+                    >
+                      Business Name *
+                    </label>
+                    <input
+                      type="text"
+                      id="businessName"
+                      value={customerBusiness}
+                      onChange={(e) => setCustomerBusiness(e.target.value)}
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[#F3EAD4] text-[#1c332a] border border-transparent focus:ring-2 focus:ring-[#fdba74]/70 focus:border-transparent focus:outline-none transition-all text-sm sm:text-base"
+                      placeholder="Enter your business name"
                       required
                     />
                   </div>

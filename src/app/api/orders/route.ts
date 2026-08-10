@@ -13,7 +13,7 @@ interface CartLine {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { customerName, customerEmail, customerPhone, items } = body;
+    const { customerName, customerBusiness, customerEmail, customerPhone, items } = body;
 
     if (!customerName || !customerPhone) {
       return Response.json({ message: "Name and phone are required" }, { status: 400 });
@@ -49,6 +49,8 @@ export async function POST(req: NextRequest) {
     const order = await Order.create({
       customerId: null,
       customerName,
+      customerBusiness:
+        typeof customerBusiness === "string" ? customerBusiness.trim() : "",
       customerEmail: normalizedEmail,
       phone: customerPhone,
       items: validItems,

@@ -12,6 +12,7 @@ const JWT_SECRET = new TextEncoder().encode(
 
 export interface SessionUser {
   name: string;
+  businessName?: string;
   email: string;
   picture?: string;
 }
@@ -92,7 +93,12 @@ export async function fetchGoogleUser(accessToken: string): Promise<GoogleUserIn
 // ---------- Session ----------
 
 export async function createSessionToken(user: SessionUser): Promise<string> {
-  return new SignJWT({ name: user.name, email: user.email, picture: user.picture })
+  return new SignJWT({
+    name: user.name,
+    businessName: user.businessName,
+    email: user.email,
+    picture: user.picture,
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.email)
     .setIssuedAt()
@@ -107,6 +113,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
     const email = payload.email as string;
     return {
       name: (payload.name as string) || (payload.sub as string),
+      businessName: payload.businessName as string | undefined,
       email,
       picture: (payload.picture as string | undefined) || gravatarUrl(email, 160),
     };

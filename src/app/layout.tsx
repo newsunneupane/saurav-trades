@@ -19,11 +19,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saurav-trades.verc
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Saurav Trades — Electronics & Appliances Store",
+    default: "Saurav Trades —  Store",
     template: "%s | Saurav Trades",
   },
   description:
-    "Saurav Trades — quality electronics, home appliances and after-sales service. Browse our catalog, filter by category and brand, and order easily.",
+    "Saurav Trades — quality goods, after-sales service. Browse our catalog, filter by category and brand, and order easily.",
   keywords: [
     "electronics",
     "home appliances",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Saurav Trades",
-    title: "Saurav Trades — Electronics & Appliances Store",
+    title: "Saurav Trades — Goods Store",
     description:
       "Quality electronics, home appliances and reliable after-sales service. Browse, filter and order easily.",
     url: SITE_URL,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Saurav Trades — Electronics & Appliances Store",
+    title: "Saurav Trades — Goods Store",
     description:
       "Quality electronics, home appliances and reliable after-sales service.",
     images: [`${SITE_URL}/og.png`],

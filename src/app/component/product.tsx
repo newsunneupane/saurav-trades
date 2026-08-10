@@ -80,6 +80,7 @@ interface Props {
   initialPriceMin?: string;
   initialPriceMax?: string;
   initialBrandSlugs?: string[];
+  initialSearchQuery?: string;
   title?: string;
   subtitle?: string;
   featuredOnly?: boolean;
@@ -96,6 +97,7 @@ export default function ProductListing({
   initialPriceMin,
   initialPriceMax,
   initialBrandSlugs,
+  initialSearchQuery,
   title = "Our Products",
   subtitle = "Discover quality products for your everyday needs",
   featuredOnly = false,
@@ -108,7 +110,7 @@ export default function ProductListing({
   const [brands, setBrands] = useState<BrandDTO[]>(initialBrands ?? []);
   const [loading, setLoading] = useState(!hasInitial);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery ?? "");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [priceMin, setPriceMin] = useState("");

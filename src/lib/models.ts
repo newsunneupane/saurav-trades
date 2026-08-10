@@ -6,6 +6,7 @@ import mongoose, { Schema, Document, Model, model } from "mongoose";
 
 export interface ICustomer extends Document {
   name: string;
+  businessName?: string;
   email: string;
   passwordHash: string;
   phone?: string;
@@ -62,6 +63,7 @@ export interface IOrderItem {
 export interface IOrder extends Document {
   customerId?: mongoose.Types.ObjectId | null;
   customerName: string;
+  customerBusiness?: string;
   customerEmail?: string;
   phone: string;
   items: IOrderItem[];
@@ -85,6 +87,7 @@ export interface ISetting extends Document {
 const CustomerSchema = new Schema<ICustomer>(
   {
     name: { type: String, required: true, trim: true },
+    businessName: { type: String, trim: true },
     email: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     phone: { type: String },
@@ -141,6 +144,7 @@ const OrderSchema = new Schema<IOrder>(
   {
     customerId: { type: Schema.Types.ObjectId, ref: "Customer", default: null, index: true },
     customerName: { type: String, required: true },
+    customerBusiness: { type: String, trim: true },
     customerEmail: { type: String },
     phone: { type: String, required: true },
     items: [

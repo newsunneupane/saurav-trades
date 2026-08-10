@@ -15,11 +15,15 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const name = typeof body.name === "string" ? body.name.trim() : "";
+    const businessName = typeof body.businessName === "string" ? body.businessName.trim() : "";
     const email = normalizeEmail(typeof body.email === "string" ? body.email : "");
     const password = typeof body.password === "string" ? body.password : "";
 
     if (!name || name.length < 2) {
       return Response.json({ message: "Please enter your full name" }, { status: 400 });
+    }
+    if (!businessName) {
+      return Response.json({ message: "Please enter your business name" }, { status: 400 });
     }
     if (!isValidEmail(email)) {
       return Response.json({ message: "Please enter a valid email address" }, { status: 400 });
@@ -45,6 +49,7 @@ export async function POST(req: NextRequest) {
         );
       }
       existing.name = name;
+      existing.businessName = businessName;
       existing.passwordHash = await hashPassword(password);
       existing.verifyToken = otp;
       existing.verifyTokenExpires = expires;
@@ -52,6 +57,7 @@ export async function POST(req: NextRequest) {
     } else {
       await Customer.create({
         name,
+        businessName,
         email,
         passwordHash: await hashPassword(password),
         emailVerified: false,

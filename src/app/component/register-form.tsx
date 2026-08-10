@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import {
   IconShieldCheck,
   IconUser,
+  IconBuilding,
   IconMail,
   IconLock,
   IconEye,
@@ -25,6 +26,7 @@ interface Props {
 export default function RegisterForm({ next }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -40,7 +42,7 @@ export default function RegisterForm({ next }: Props) {
     setFormError("");
     setNotice("");
 
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+    if (!name.trim() || !businessName.trim() || !email.trim() || !password || !confirmPassword) {
       setFormError("Please fill in all fields");
       return;
     }
@@ -58,7 +60,7 @@ export default function RegisterForm({ next }: Props) {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, businessName, email, password }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -183,6 +185,30 @@ export default function RegisterForm({ next }: Props) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="businessName" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                  Business name
+                </label>
+                <div className="relative">
+                  <IconBuilding
+                    size={18}
+                    aria-hidden="true"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                  />
+                  <input
+                    id="businessName"
+                    type="text"
+                    name="businessName"
+                    autoComplete="organization"
+                    required
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="Your business name"
                     className={inputClass}
                   />
                 </div>

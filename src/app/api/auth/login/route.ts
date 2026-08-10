@@ -51,11 +51,18 @@ export async function POST(req: NextRequest) {
 
     const token = await createSessionToken({
       name: customer.name,
+      businessName: customer.businessName,
       email: customer.email,
     });
 
     const res = NextResponse.json(
-      { user: { name: customer.name, email: customer.email } },
+      {
+        user: {
+          name: customer.name,
+          businessName: customer.businessName,
+          email: customer.email,
+        },
+      },
       { status: 200 }
     );
     res.cookies.set(COOKIE_NAME, token, {

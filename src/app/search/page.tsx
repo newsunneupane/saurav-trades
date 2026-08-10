@@ -22,7 +22,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const query = (q || "").trim();
 
   const [products, categories, brands] = await Promise.all([
-    getProducts({ search: query || undefined }),
+    getProducts({}),
     getCategories(),
     getBrands(),
   ]);
@@ -36,7 +36,11 @@ export default async function SearchPage({ searchParams }: Props) {
     : [];
   const priceMin = min && /^\d+(\.\d+)?$/.test(min) ? min : undefined;
   const priceMax = max && /^\d+(\.\d+)?$/.test(max) ? max : undefined;
-  const count = products.length;
+  const count = query
+    ? products.filter((p) =>
+        p.name.toLowerCase().includes(query.toLowerCase())
+      ).length
+    : products.length;
 
   return (
     <div className="pt-24 md:pt-28">
@@ -48,6 +52,7 @@ export default async function SearchPage({ searchParams }: Props) {
         initialBrandSlugs={brandSlugs}
         initialPriceMin={priceMin}
         initialPriceMax={priceMax}
+        initialSearchQuery={query}
         pageHeader
         title={query ? `Results for "${query}"` : "Search products"}
         subtitle={

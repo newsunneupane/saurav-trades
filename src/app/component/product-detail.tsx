@@ -107,7 +107,7 @@ export default function ProductDetail({ slug, initialProduct, initialRelated = [
       : 0;
 
   return (
-    <div className="min-h-screen pt-32 sm:pt-40 pb-16 bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4] overflow-x-hidden">
+    <div className="min-h-screen pt-32 sm:pt-40 pb-16 bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4] relative overflow-hidden">
       <div className="ocean-blob ocean-blob-1" />
       <div className="ocean-blob ocean-blob-2" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
