@@ -7,7 +7,7 @@ const SHOW_AFTER = 400;
 
 export default function ScrollToTop() {
   const [visible, setVisible] = useState(false);
-  const pauseTimer = useRef<number | null>(null);
+  const pauseTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const onScroll = () => {
