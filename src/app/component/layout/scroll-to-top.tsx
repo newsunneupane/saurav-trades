@@ -1,18 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 
 const SHOW_AFTER = 400;
 
 export default function ScrollToTop() {
   const [visible, setVisible] = useState(false);
+  const pauseTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > SHOW_AFTER);
+    const onScroll = () => {
+      setVisible(window.scrollY > SHOW_AFTER);
+      const root = document.documentElement;
+      root.classList.add("is-scrolling");
+      window.clearTimeout(pauseTimer.current);
+      pauseTimer.current = window.setTimeout(
+        () => root.classList.remove("is-scrolling"),
+        150
+      );
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(pauseTimer.current);
+      document.documentElement.classList.remove("is-scrolling");
+    };
   }, []);
 
   const scrollToTop = () => {

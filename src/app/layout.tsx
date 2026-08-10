@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["600", "700"],
+});
 import Header from "./component/layout/header";
 import Footer from "./component/layout/footer";
 import ScrollToTop from "./component/layout/scroll-to-top";
@@ -72,7 +79,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="overflow-x-hidden">
-      <body className="overflow-x-hidden w-full">
+      <body className={`${fraunces.variable} overflow-x-hidden w-full`}>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0E2A20] focus:text-[#F3E3C5] focus:font-semibold"

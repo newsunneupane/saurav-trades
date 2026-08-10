@@ -1,14 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  IconSparkles,
   IconFolder,
-  IconBuildingStore,
   IconArrowRight,
   IconArrowUpRight,
   IconShoppingBag,
 } from "@tabler/icons-react";
 import type { BrandDTO, HeroSlide } from "@/lib/types";
+import Marquee from "./marquee";
 
 interface Props {
   heroCategories?: HeroSlide[];
@@ -24,27 +23,22 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
   if (categories.length === 0 && brands.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4] pt-32 sm:pt-36 md:pt-40 pb-16 md:pb-20">
+    <section className="relative isolate overflow-hidden pt-32 sm:pt-36 md:pt-40 pb-24 md:pb-28">
+      <div className="hero-glow" aria-hidden="true" />
+      <div className="hero-texture" aria-hidden="true" />
       <div className="ocean-blob ocean-blob-1 opacity-30" aria-hidden="true" />
       <div className="ocean-blob ocean-blob-2 opacity-20" aria-hidden="true" />
       <div className="ocean-blob ocean-blob-3 opacity-15" aria-hidden="true" />
+      <div className="ocean-blob ocean-blob-4" aria-hidden="true" />
+      <div className="hero-corner hero-corner-1" aria-hidden="true" />
+      <div className="hero-corner hero-corner-2" aria-hidden="true" />
+      <div className="hero-bottom-green" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
-          <p className="inline-flex items-center gap-2 rounded-full glass-light ocean-glow-sm px-4 py-1.5 sm:py-2">
-            <IconSparkles size={15} className="text-[#fdba74]" aria-hidden="true" />
-            <span className="text-xs sm:text-sm font-semibold text-[#0E2A20]">
-              Genuine Products ..
-            </span>
-          </p>
-          <h1 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-bold leading-tight text-[#0E2A20]">
-            Welcome to Saurav Trades
-          </h1>
-          <p className="mx-auto mt-3 sm:mt-4 text-base sm:text-lg text-[#57534e] max-w-xl">
-            Shop authentic products from the brands you trust.
-          </p>
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-3">
+          
+          <div className="  flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/products"
               className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-[#fdba74] to-[#f59e0b] px-6 py-3 text-sm font-semibold text-[#0E2A20] shadow-lg shadow-orange-900/20 transition-all duration-300 hover:shadow-xl active:scale-95"
@@ -64,24 +58,13 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
         </div>
 
         {/* Panels */}
-        <div className="mt-12 sm:mt-16 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="mt-5 sm:mt-7 space-y-10 sm:space-y-14">
           {/* Categories panel */}
-          <section
-            aria-label="Shop by category"
-            className={brands.length === 0 ? "lg:col-span-2" : ""}
-          >
-            <div className="flex items-end justify-between gap-3 mb-4 sm:mb-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123A2B] text-[#fdba74] shadow-md shadow-[#0E2A20]/20">
-                  <IconFolder size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#0E2A20]">
-                    Shop by Category
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#57534e]">Find what you need, fast</p>
-                </div>
-              </div>
+          <section aria-label="Shop by category">
+            <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
+                Top Categories
+              </h2>
               <Link
                 href="/categories"
                 className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
@@ -90,12 +73,12 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            <Marquee ariaLabel="Shop by category" duration={45}>
               {categories.map((slide) => (
                 <Link
                   key={slide._id}
                   href={`/category/${slide.slug}`}
-                  className="group relative block aspect-[4/3] overflow-hidden rounded-3xl shadow-md ring-1 ring-[#0E2A20]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[#fdba74]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
+                  className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[#0E2A20]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[#fdba74]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
                 >
                   {slide.image ? (
                     <>
@@ -103,7 +86,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                         src={slide.image}
                         alt={`${slide.name} category`}
                         fill
-                        sizes="(max-width: 1024px) 50vw, 320px"
+                        sizes="(max-width: 640px) 224px, 288px"
                         className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       <div
@@ -126,7 +109,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                   )}
 
                   <span
-                    className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-[#fdba74] ring-1 ring-white/25 backdrop-blur transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#123A2B]/80 text-[#fdba74] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                     aria-hidden="true"
                   >
                     <IconArrowUpRight size={16} />
@@ -136,32 +119,22 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                     <h3 className="text-base sm:text-xl font-bold text-[#F3E3C5] drop-shadow-sm">
                       {slide.name}
                     </h3>
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#fdba74] ring-1 ring-white/20 backdrop-blur">
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0A1F16]/60 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#fdba74] ring-1 ring-white/20">
                       {formatCount(slide.count ?? 0)}
                     </span>
                   </div>
                 </Link>
               ))}
-            </div>
+            </Marquee>
           </section>
 
           {/* Brands panel */}
-          <section
-            aria-label="Trusted brands"
-            className={categories.length === 0 ? "lg:col-span-2" : ""}
-          >
-            <div className="flex items-end justify-between gap-3 mb-4 sm:mb-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123A2B] text-[#fdba74] shadow-md shadow-[#0E2A20]/20">
-                  <IconBuildingStore size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#0E2A20]">
-                    Trusted Brands
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#57534e]">Genuine products, quality names</p>
-                </div>
-              </div>
+          {brands.length > 0 && (
+            <section aria-label="Trusted brands">
+              <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
+                Top Brands
+              </h2>
               <Link
                 href="/search"
                 className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
@@ -170,40 +143,61 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
-              {brands.map((b) => (
-                <Link
-                  key={b._id}
-                  href={`/search?brand=${encodeURIComponent(b.slug)}`}
-                  className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F3EAD4]/90 px-3 py-4 sm:py-5 text-center ring-1 ring-[#0E2A20]/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#fdba74]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
-                >
-                  {b.logo ? (
-                    <div className="relative h-12 w-full max-w-[7rem]">
-                      <Image
-                        src={b.logo}
-                        alt={`${b.name} logo`}
-                        fill
-                        sizes="112px"
-                        className="object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <span
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#fdba74] to-[#f59e0b] text-xl font-bold text-[#0E2A20] shadow-md shadow-orange-900/20"
-                      aria-hidden="true"
-                    >
-                      {b.name.charAt(0).toUpperCase()}
+              <Marquee ariaLabel="Trusted brands" duration={45}>
+                {brands.map((b) => (
+                  <Link
+                    key={b._id}
+                    href={`/search?brand=${encodeURIComponent(b.slug)}`}
+                    className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[#F3EAD4]/90 px-3 py-4 sm:py-5 text-center ring-1 ring-[#0E2A20]/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#fdba74]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
+                  >
+                    {b.logo ? (
+                      <div className="relative h-12 w-full max-w-[7rem]">
+                        <Image
+                          src={b.logo}
+                          alt={`${b.name} logo`}
+                          fill
+                          sizes="112px"
+                          className="object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <span
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#fdba74] to-[#f59e0b] text-xl font-bold text-[#0E2A20] shadow-md shadow-orange-900/20"
+                        aria-hidden="true"
+                      >
+                        {b.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="mt-1 text-sm font-semibold text-[#1c332a]">{b.name}</span>
+                    <span className="text-xs text-[#78716c]">
+                      {b.productCount ?? 0} products
                     </span>
-                  )}
-                  <span className="mt-1 text-sm font-semibold text-[#1c332a]">{b.name}</span>
-                  <span className="text-xs text-[#78716c]">
-                    {b.productCount ?? 0} products
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+                  </Link>
+                ))}
+              </Marquee>
+            </section>
+          )}
         </div>
+      </div>
+
+      <div className="hero-wave" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 72"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="hero-wave-fill" x1="0" y1="0" x2="1440" y2="1440">
+              <stop offset="0%" stopColor="#F2E2C6" />
+              <stop offset="50%" stopColor="#F0DFC2" />
+              <stop offset="100%" stopColor="#F3EAD4" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,56 C240,72 480,76 720,56 C960,36 1200,20 1440,42 L1440,72 L0,72 Z"
+            fill="url(#hero-wave-fill)"
+          />
+        </svg>
       </div>
     </section>
   );

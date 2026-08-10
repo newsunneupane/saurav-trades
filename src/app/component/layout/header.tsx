@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "../cartContext";
@@ -10,6 +9,7 @@ import type { CategoryDTO } from "@/lib/types";
 import type { SessionUser } from "@/lib/auth";
 import ExploreOverlay from "../explore-overlay";
 import SearchBar from "./search-bar";
+import Avatar from "./avatar";
 
 const navLinks = [
   { label: "Products", href: "/products" },
@@ -227,21 +227,17 @@ export default function Header({ categories, user }: Props) {
           scrolled ? "shadow-md shadow-black/25" : ""
         }`}
       >
-        <div className="bg-[#123A2B]/95 backdrop-blur border-b border-[#F3EAD4]/10 transition-colors">
+        <div className="bg-[#123A2B] border-b border-[#F3EAD4]/10 transition-colors">
           <div className="mx-auto max-w-7xl px-4 md:px-6 flex flex-col lg:block">
             {/* Row 1 — Logo | Search (desktop) | Actions */}
             <div className="order-2 flex items-center justify-between gap-3 md:gap-5 h-14 md:h-16">
               {/* Logo */}
               <div className="shrink-0">
                 <Link href="/" aria-label="Saurav Trades home" className="inline-flex items-center">
-                  <Image
-                    src="/navlogo.png"
-                    alt="Saurav Trades"
-                    width={1408}
-                    height={768}
-                    priority
-                    className="h-9 w-auto md:h-10"
-                  />
+                  <span className="font-display text-2xl md:text-[1.7rem] font-bold leading-none tracking-tight">
+                    <span className="text-white">Saurav</span>
+                    <span className="text-[#fdba74]"> Trades</span>
+                  </span>
                 </Link>
               </div>
 
@@ -263,19 +259,7 @@ export default function Header({ categories, user }: Props) {
                       className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
                     >
                       <span className="relative inline-block w-8 h-8 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
-                        {user.picture ? (
-                          <Image
-                            src={user.picture}
-                            alt=""
-                            fill
-                            sizes="36px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <span className="w-full h-full flex items-center justify-center text-[#F3E3C5] text-sm font-bold uppercase">
-                            {user.name.charAt(0)}
-                          </span>
-                        )}
+                        <Avatar user={user} textClassName="text-xs" />
                       </span>
                     </button>
 
@@ -286,13 +270,18 @@ export default function Header({ categories, user }: Props) {
                         className="absolute right-0 top-full pt-4 w-64"
                       >
                         <div className="rounded-2xl bg-[#F3EAD4] shadow-xl border border-[#0E2A20]/10 py-3">
-                          <div className="px-5 pb-3 border-b border-[#0E2A20]/10">
-                            <p className="text-sm font-bold text-[#0E2A20] truncate">
-                              {user.name}
-                            </p>
-                            <p className="text-xs text-[#57534e] truncate mt-0.5">
-                              {user.email}
-                            </p>
+                          <div className="px-5 pb-3 border-b border-[#0E2A20]/10 flex items-center gap-3">
+                            <span className="relative inline-block w-10 h-10 shrink-0 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                              <Avatar user={user} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-[#0E2A20] truncate">
+                                {user.name}
+                              </p>
+                              <p className="text-xs text-[#57534e] truncate mt-0.5">
+                                {user.email}
+                              </p>
+                            </div>
                           </div>
                           <div className="pt-2 px-2">
                             <a
@@ -466,7 +455,7 @@ export default function Header({ categories, user }: Props) {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#123A2B]/95 backdrop-blur-xl border-b border-[#F3EAD4]/10 shadow-lg max-h-[calc(100dvh-8rem)] overflow-y-auto">
+          <div className="lg:hidden bg-[#123A2B] border-b border-[#F3EAD4]/10 shadow-lg max-h-[calc(100dvh-8rem)] overflow-y-auto">
             <nav className="p-4 space-y-1">
               {navLinks.map((link) => (
                 <Link
@@ -517,19 +506,9 @@ export default function Header({ categories, user }: Props) {
               <div className="pt-3 space-y-2">
                 {user ? (
                   <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#F3E3C5]/10">
-                    {user.picture ? (
-                      <Image
-                        src={user.picture}
-                        alt=""
-                        width={36}
-                        height={36}
-                        className="rounded-full object-cover ring-2 ring-[#fdba74]/50"
-                      />
-                    ) : (
-                      <span className="w-9 h-9 rounded-full bg-[#0E2A20] text-[#F3E3C5] text-sm font-bold flex items-center justify-center uppercase">
-                        {user.name.charAt(0)}
-                      </span>
-                    )}
+                    <span className="relative inline-block w-9 h-9 shrink-0 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                      <Avatar user={user} textClassName="text-sm" />
+                    </span>
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#F3E3C5] truncate">{user.name}</p>
                       <p className="text-xs text-[#CDBB91] truncate">{user.email}</p>

@@ -35,7 +35,19 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "lh*.googleusercontent.com",
+        hostname: "**.googleusercontent.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.gravatar.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.gravatar.com",
         port: "",
         pathname: "/**",
       },

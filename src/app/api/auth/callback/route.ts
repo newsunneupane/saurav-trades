@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import {
   COOKIE_NAME,
   cookieOpts,
@@ -37,16 +38,16 @@ export async function GET(req: NextRequest) {
       picture: info.picture,
     });
 
-const res = NextResponse.redirect(next);
-    res.cookies.set(STATE_COOKIE, "", { httpOnly, secure, sameSite, path, maxAge: 0 });
-    res.cookies.set(COOKIE_NAME, token, {
+    const store = await cookies();
+    store.set(STATE_COOKIE, "", { httpOnly, secure, sameSite, path, maxAge: 0 });
+    store.set(COOKIE_NAME, token, {
       httpOnly,
       secure,
       sameSite,
       path,
       maxAge: sessionCookieMaxAge(),
     });
-    return res;
+    return NextResponse.redirect(new URL(next, req.url));
   } catch {
     return NextResponse.redirect("/login?error=1");
   }

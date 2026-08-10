@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { SignJWT } from "jose";
 import { jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -103,10 +104,11 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
     if (!payload.sub || !payload.email) return null;
+    const email = payload.email as string;
     return {
       name: (payload.name as string) || (payload.sub as string),
-      email: payload.email as string,
-      picture: (payload.picture as string | undefined) || undefined,
+      email,
+      picture: (payload.picture as string | undefined) || gravatarUrl(email, 160),
     };
   } catch {
     return null;
@@ -122,6 +124,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 export function sessionCookieMaxAge(): number {
   return 60 * 60 * 24 * 30;
+}
+
+export function gravatarUrl(email: string, size = 96): string {
+  const hash = createHash("md5")
+    .update(email.trim().toLowerCase())
+    .digest("hex");
+  return `https://www.gravatar.com/avatar/${hash}?s=${size}&d=404`;
 }
 
 export { COOKIE_NAME, STATE_COOKIE, cookieOpts };
