@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -19,17 +19,14 @@ import { useCart } from "../component/cartContext";
 import { formatCurrency } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
 
-interface Props {
-  user: SessionUser | null;
-}
-
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
-export default function CartView({ user }: Props) {
+export default function CartView() {
   const { cart, updateQuantity, removeFromCart, clearCart, subtotal } = useCart();
-  const [customerName, setCustomerName] = useState(user?.name ?? "");
-  const [customerBusiness, setCustomerBusiness] = useState(user?.businessName ?? "");
-  const [customerEmail, setCustomerEmail] = useState(user?.email ?? "");
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [customerName, setCustomerName] = useState("");
+  const [customerBusiness, setCustomerBusiness] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
@@ -40,6 +37,26 @@ export default function CartView({ user }: Props) {
   const [inlinePassword, setInlinePassword] = useState("");
   const [inlineLoginError, setInlineLoginError] = useState("");
   const [inlineLoginLoading, setInlineLoginLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return;
+        const u: SessionUser | null = d.user ?? null;
+        setUser(u);
+        if (u) {
+          setCustomerName((prev) => prev || u.name || "");
+          setCustomerBusiness((prev) => prev || u.businessName || "");
+          setCustomerEmail((prev) => prev || u.email || "");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleInlineLogin = async (e: FormEvent) => {
     e.preventDefault();

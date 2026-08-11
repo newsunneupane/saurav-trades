@@ -5,6 +5,13 @@ import { getBrands, getCategories, getProducts } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const revalidate = 600;
+
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  return categories.map((c) => ({ slug: c.slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const categories = await getCategories();

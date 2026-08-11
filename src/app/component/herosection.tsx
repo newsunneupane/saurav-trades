@@ -78,7 +78,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                 pauseOnHover
                 className="[--duration:45s] [--gap:0px] p-0"
               >
-                {categories.map((slide) => (
+                {categories.map((slide, index) => (
                   <Link
                     key={slide._id}
                     href={`/category/${slide.slug}`}
@@ -90,6 +90,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                           src={slide.image}
                           alt={`${slide.name} category`}
                           fill
+                          priority={index === 0}
                           sizes="(max-width: 640px) 224px, 288px"
                           className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
@@ -153,7 +154,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                   pauseOnHover
                   className="[--duration:45s] [--gap:0px] p-0"
                 >
-                  {brands.map((b) => (
+                  {brands.map((b, index) => (
                     <Link
                       key={b._id}
                       href={`/search?brand=${encodeURIComponent(b.slug)}`}
@@ -165,6 +166,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                             src={b.logo}
                             alt={`${b.name} logo`}
                             fill
+                            priority={index === 0}
                             sizes="112px"
                             className="object-contain"
                           />

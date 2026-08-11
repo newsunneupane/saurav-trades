@@ -5,7 +5,7 @@ import { Brand, Category, Product, Setting } from "@/lib/models";
 import { getDescendantIds } from "@/lib/utils";
 import type { BrandDTO, CategoryDTO, HeroSlide, ProductDTO, StoreSettings } from "@/lib/types";
 
-export const REVALIDATE = 60;
+export const REVALIDATE = 600;
 
 const escapeRegex = (s: string): string =>
   s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

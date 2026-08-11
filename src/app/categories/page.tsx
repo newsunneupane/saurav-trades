@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
 };
 
+export const revalidate = 600;
+
 export default async function CategoriesPage() {
   const categories = await getCategories();
   return <CategoriesList initialCategories={categories} />;

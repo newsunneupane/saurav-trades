@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/app/component/product-detail";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { getProductBySlug, getProducts, getRelatedProducts } from "@/lib/data";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saurav-trades.vercel.app";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const revalidate = 600;
+
+export async function generateStaticParams() {
+  const products = await getProducts({});
+  return products.map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

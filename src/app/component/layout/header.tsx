@@ -19,11 +19,11 @@ const navLinks = [
 
 interface Props {
   categories: CategoryDTO[];
-  user?: SessionUser | null;
 }
 
-export default function Header({ categories, user }: Props) {
+export default function Header({ categories }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -46,6 +46,19 @@ export default function Header({ categories, user }: Props) {
     handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled) setUser(d.user ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

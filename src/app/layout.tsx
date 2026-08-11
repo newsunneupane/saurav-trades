@@ -12,7 +12,6 @@ import Footer from "./component/layout/footer";
 import ScrollToTop from "./component/layout/scroll-to-top";
 import { CartProvider } from "./component/cartContext";
 import { getCategories, getSettings } from "@/lib/data";
-import { getSessionUser } from "@/lib/auth";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saurav-trades.vercel.app";
 
@@ -64,17 +63,16 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [categories, settings, user] = await Promise.all([
+  const [categories, settings] = await Promise.all([
     getCategories(),
     getSettings(),
-    getSessionUser(),
   ]);
 
   return (
@@ -87,7 +85,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <CartProvider>
-          <Header categories={categories} user={user} />
+          <Header categories={categories} />
           <main id="main">{children}</main>
           <Footer categories={categories} settings={settings} />
           <ScrollToTop />

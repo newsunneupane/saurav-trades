@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" },
 };
 
+export const revalidate = 600;
+
 export default async function ProductsPage() {
   const [products, categories, brands] = await Promise.all([
     getProducts({}),
