@@ -138,6 +138,7 @@ const ProductSchema = new Schema<IProduct>(
 );
 
 ProductSchema.index({ active: 1, featured: 1 });
+ProductSchema.index({ active: 1, createdAt: -1 });
 ProductSchema.index({ categoryIds: 1 });
 
 const OrderSchema = new Schema<IOrder>(

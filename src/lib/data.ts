@@ -7,6 +7,9 @@ import type { BrandDTO, CategoryDTO, HeroSlide, ProductDTO, StoreSettings } from
 
 export const REVALIDATE = 60;
 
+const escapeRegex = (s: string): string =>
+  s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 interface PopulatedProduct {
   _id: Types.ObjectId;
   name: string;
@@ -124,7 +127,7 @@ export const getProducts = unstable_cache(
     } = { active: true };
 
     if (q.search) {
-      query.name = { $regex: q.search, $options: "i" };
+      query.name = { $regex: escapeRegex(q.search), $options: "i" };
     }
     if (q.brandId) {
       query.brandId = q.brandId;
