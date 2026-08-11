@@ -24,7 +24,6 @@ interface Props {
 
 export default function Header({ categories, user }: Props) {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileSearchHidden, setMobileSearchHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -43,7 +42,6 @@ export default function Header({ categories, user }: Props) {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
-      setMobileSearchHidden(window.scrollY > 60);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll);
@@ -349,14 +347,8 @@ export default function Header({ categories, user }: Props) {
               </div>
             </div>
 
-            {/* Row 2 — Mobile Search (top on mobile, slides away on scroll) */}
-            <div
-              className={`order-1 lg:hidden transition-all duration-300 ease-in-out ${
-                mobileSearchHidden
-                  ? "overflow-hidden max-h-0 pb-0 opacity-0"
-                  : "overflow-visible max-h-24 pb-3 opacity-100"
-              }`}
-            >
+            {/* Row 2 — Mobile Search (always visible on mobile) */}
+            <div className="order-1 lg:hidden pb-3">
               <SearchBar
                 categories={categories}
                 onNavigate={() => setMobileMenuOpen(false)}
