@@ -7,7 +7,7 @@ import {
   IconShoppingBag,
 } from "@tabler/icons-react";
 import type { BrandDTO, HeroSlide } from "@/lib/types";
-import Marquee from "./marquee";
+import { Marquee } from "@/components/ui/marquee";
 
 interface Props {
   heroCategories?: HeroSlide[];
@@ -73,108 +73,118 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
               </Link>
             </div>
 
-            <Marquee ariaLabel="Shop by category" duration={45}>
-              {categories.map((slide) => (
-                <Link
-                  key={slide._id}
-                  href={`/category/${slide.slug}`}
-                  className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[#0E2A20]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[#fdba74]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
-                >
-                  {slide.image ? (
-                    <>
-                      <Image
-                        src={slide.image}
-                        alt={`${slide.name} category`}
-                        fill
-                        sizes="(max-width: 640px) 224px, 288px"
-                        className="object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                      <div
-                        className="absolute inset-0 bg-linear-to-t from-[#0A1F16]/85 via-[#0A1F16]/25 to-transparent"
-                        aria-hidden="true"
-                      />
-                    </>
-                  ) : (
-                    <div className="absolute inset-0 bg-linear-to-br from-[#123A2B] to-[#0A1F16]">
-                      <div
-                        className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(253,186,116,0.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(134,239,172,0.16),transparent_50%)]"
-                        aria-hidden="true"
-                      />
-                      <IconFolder
-                        size={64}
-                        aria-hidden="true"
-                        className="absolute right-4 -bottom-3 text-[#F3E3C5]/20"
-                      />
-                    </div>
-                  )}
-
-                  <span
-                    className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#123A2B]/80 text-[#fdba74] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                    aria-hidden="true"
+            <div className="marquee-fade relative">
+              <Marquee
+                pauseOnHover
+                className="[--duration:45s] [--gap:0px] p-0"
+              >
+                {categories.map((slide) => (
+                  <Link
+                    key={slide._id}
+                    href={`/category/${slide.slug}`}
+                    className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[#0E2A20]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[#fdba74]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
                   >
-                    <IconArrowUpRight size={16} />
-                  </span>
+                    {slide.image ? (
+                      <>
+                        <Image
+                          src={slide.image}
+                          alt={`${slide.name} category`}
+                          fill
+                          sizes="(max-width: 640px) 224px, 288px"
+                          className="object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div
+                          className="absolute inset-0 bg-linear-to-t from-[#0A1F16]/85 via-[#0A1F16]/25 to-transparent"
+                          aria-hidden="true"
+                        />
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 bg-linear-to-br from-[#123A2B] to-[#0A1F16]">
+                        <div
+                          className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(253,186,116,0.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(134,239,172,0.16),transparent_50%)]"
+                          aria-hidden="true"
+                        />
+                        <IconFolder
+                          size={64}
+                          aria-hidden="true"
+                          className="absolute right-4 -bottom-3 text-[#F3E3C5]/20"
+                        />
+                      </div>
+                    )}
 
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                    <h3 className="text-base sm:text-xl font-bold text-[#F3E3C5] drop-shadow-sm">
-                      {slide.name}
-                    </h3>
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0A1F16]/60 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#fdba74] ring-1 ring-white/20">
-                      {formatCount(slide.count ?? 0)}
+                    <span
+                      className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#123A2B]/80 text-[#fdba74] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden="true"
+                    >
+                      <IconArrowUpRight size={16} />
                     </span>
-                  </div>
-                </Link>
-              ))}
-            </Marquee>
+
+                    <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                      <h3 className="text-base sm:text-xl font-bold text-[#F3E3C5] drop-shadow-sm">
+                        {slide.name}
+                      </h3>
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0A1F16]/60 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#fdba74] ring-1 ring-white/20">
+                        {formatCount(slide.count ?? 0)}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </Marquee>
+            </div>
           </section>
 
           {/* Brands panel */}
           {brands.length > 0 && (
             <section aria-label="Trusted brands">
               <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
-                Top Brands
-              </h2>
-              <Link
-                href="/search"
-                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
-              >
-                View all <IconArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
+                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
+                  Top Brands
+                </h2>
+                <Link
+                  href="/search"
+                  className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+                >
+                  View all <IconArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
 
-              <Marquee ariaLabel="Trusted brands" duration={45}>
-                {brands.map((b) => (
-                  <Link
-                    key={b._id}
-                    href={`/search?brand=${encodeURIComponent(b.slug)}`}
-                    className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[#F3EAD4]/90 px-3 py-4 sm:py-5 text-center ring-1 ring-[#0E2A20]/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#fdba74]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
-                  >
-                    {b.logo ? (
-                      <div className="relative h-12 w-full max-w-[7rem]">
-                        <Image
-                          src={b.logo}
-                          alt={`${b.name} logo`}
-                          fill
-                          sizes="112px"
-                          className="object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <span
-                        className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#fdba74] to-[#f59e0b] text-xl font-bold text-[#0E2A20] shadow-md shadow-orange-900/20"
-                        aria-hidden="true"
-                      >
-                        {b.name.charAt(0).toUpperCase()}
+              <div className="marquee-fade relative">
+                <Marquee
+                  pauseOnHover
+                  className="[--duration:45s] [--gap:0px] p-0"
+                >
+                  {brands.map((b) => (
+                    <Link
+                      key={b._id}
+                      href={`/search?brand=${encodeURIComponent(b.slug)}`}
+                      className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[#F3EAD4]/90 px-3 py-4 sm:py-5 text-center ring-1 ring-[#0E2A20]/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#fdba74]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
+                    >
+                      {b.logo ? (
+                        <div className="relative h-12 w-full max-w-[7rem]">
+                          <Image
+                            src={b.logo}
+                            alt={`${b.name} logo`}
+                            fill
+                            sizes="112px"
+                            className="object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <span
+                          className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#fdba74] to-[#f59e0b] text-xl font-bold text-[#0E2A20] shadow-md shadow-orange-900/20"
+                          aria-hidden="true"
+                        >
+                          {b.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="mt-1 text-sm font-semibold text-[#1c332a]">{b.name}</span>
+                      <span className="text-xs text-[#78716c]">
+                        {b.productCount ?? 0} products
                       </span>
-                    )}
-                    <span className="mt-1 text-sm font-semibold text-[#1c332a]">{b.name}</span>
-                    <span className="text-xs text-[#78716c]">
-                      {b.productCount ?? 0} products
-                    </span>
-                  </Link>
-                ))}
-              </Marquee>
+                    </Link>
+                  ))}
+                </Marquee>
+              </div>
             </section>
           )}
         </div>

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 /* Organic Market Theme - Cream / Forest Green / Amber */
 :root {
   /* Core palette */
@@ -379,17 +381,61 @@ body {
   }
 }
 
-/* Infinite right-to-left marquee (transform driven by JS in marquee.tsx) */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  contain: layout paint;
+/* Soft fade at the left/right edges of the hero marquees (blends with the
+   cream gradient background instead of painting a flat overlay) */
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
 }
 
-.marquee-group {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
+@media (min-width: 640px) {
+  .marquee-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black 80px,
+      black calc(100% - 80px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black 80px,
+      black calc(100% - 80px),
+      transparent 100%
+    );
+  }
+}
+
+@media (min-width: 1024px) {
+  .marquee-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black 120px,
+      black calc(100% - 120px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black 120px,
+      black calc(100% - 120px),
+      transparent 100%
+    );
+  }
 }
 
 .shimmer {
@@ -457,7 +503,9 @@ body {
   .explore-backdrop,
   .explore-panel,
   .back-to-top,
-  .hero-glow {
+  .hero-glow,
+  .animate-marquee,
+  .animate-marquee-vertical {
     animation: none;
   }
   html {
@@ -470,4 +518,25 @@ html.is-scrolling *,
 html.is-scrolling *::before,
 html.is-scrolling *::after {
   animation-play-state: paused !important;
+}
+
+@theme inline {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
