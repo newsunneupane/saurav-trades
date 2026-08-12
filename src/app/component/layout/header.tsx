@@ -39,11 +39,20 @@ export default function Header({ categories }: Props) {
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const explorePanelRef = useRef<HTMLDivElement>(null);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-      setMobileSearchHidden(window.scrollY > 48);
+      const y = window.scrollY;
+      const delta = y - lastScrollY.current;
+      lastScrollY.current = y;
+      setScrolled(y > 10);
+      setMobileSearchHidden((prev) => {
+        if (y <= 48) return false;
+        if (delta > 0) return true;
+        if (delta < 0) return false;
+        return prev;
+      });
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll);
@@ -364,7 +373,7 @@ export default function Header({ categories }: Props) {
 
             {/* Row 2 — Mobile Search (smoothly collapses away when scrolled) */}
             <div
-              className={`order-1 lg:hidden grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`order-1 lg:hidden grid transition-all duration-300 ease-out ${
                 mobileMenuOpen || !mobileSearchHidden
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0 pointer-events-none"

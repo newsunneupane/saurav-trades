@@ -450,7 +450,7 @@ export default function ProductListing({
           {/* Sidebar - Desktop */}
           {!compact && (
             <aside className="hidden lg:block w-64 shrink-0">
-              <div className="sticky top-24 glass-light rounded-2xl p-5">{sidebarContent}</div>
+              <div className="sticky top-24 rounded-2xl p-5 bg-white ring-1 ring-[#0E2A20]/10 shadow-sm">{sidebarContent}</div>
             </aside>
           )}
 
