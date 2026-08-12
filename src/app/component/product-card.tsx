@@ -25,27 +25,67 @@ export default function ProductCard({
   const isRecommended = variant === "recommended";
 
   const cardClass = isRecommended
-    ? "bg-linear-to-br from-[#123A2B] to-[#0E2A20] ring-1 ring-[#e6be68]/50"
-    : "bg-linear-to-b from-[#123A2B] to-[#0E2A20]";
+    ? "bg-white ring-1 ring-[#e6be68]/50"
+    : "bg-linear-to-b from-[#EAF4ED] to-[#E0EEE5] ring-1 ring-[#0E2A20]/10";
+
+  const cardShadowClass = isRecommended
+    ? "shadow-md shadow-[#0A1F16]/5 hover:shadow-xl"
+    : "shadow-md shadow-[#0A1F16]/5 hover:shadow-xl";
 
   const imageTileClass = isRecommended
-    ? "bg-linear-to-br from-[#F3E3C5]/15 to-[#e6be68]/5"
-    : "bg-linear-to-br from-[#F3E3C5]/10 to-[#2a5a44]/10";
+    ? "bg-linear-to-br from-[#FBF5E6] to-[#F3EAD4]"
+    : "bg-linear-to-br from-[#F3F8F4] to-[#E4F0E7]";
+
+  const imageRingClass = isRecommended
+    ? "ring-[#0E2A20]/5"
+    : "ring-[#0E2A20]/5";
+
+  const placeholderIconClass = isRecommended
+    ? "text-[#D2C096]"
+    : "text-[#9DBBA8]";
+
+  const categoryTagClass = isRecommended
+    ? "text-[#1c332a] bg-[#F3EAD4]/80 ring-[#0E2A20]/10"
+    : "text-[#1c332a] bg-[#DCEBE1]/80 ring-[#0E2A20]/10";
+
+  const featuredTagClass = isRecommended
+    ? "text-[#b45309] bg-[#F3EAD4]/80 ring-[#f59e0b]/25"
+    : "text-[#b45309] bg-[#DCEBE1]/80 ring-[#f59e0b]/25";
+
+  const titleClass = isRecommended
+    ? "text-[#0E2A20] hover:text-[#b45309]"
+    : "text-[#0E2A20] hover:text-[#b45309]";
+
+  const brandClass = isRecommended
+    ? "text-[#948E71]/80"
+    : "text-[#6B7D70]/80";
+
+  const priceClass = isRecommended
+    ? "text-[#b45309]"
+    : "text-[#2a5a44]";
+
+  const mrpClass = isRecommended
+    ? "text-[#a8a29e]"
+    : "text-[#a8a29e]";
+
+  const dividerClass = isRecommended
+    ? "border-[#0E2A20]/10"
+    : "border-[#0E2A20]/10";
 
   const saleBadgeClass = isRecommended
     ? "bg-linear-to-r from-[#e6be68] to-[#d9a13a] text-[#0E2A20] shadow-[0_4px_14px_rgba(217,161,58,0.35)]"
-    : "bg-linear-to-r from-[#fdba74] to-[#f59e0b] text-[#0E2A20] shadow-[0_4px_14px_rgba(245,158,11,0.35)]";
+    : "bg-linear-to-r from-[#e6be68] to-[#d9a13a] text-[#0E2A20] shadow-[0_4px_14px_rgba(217,161,58,0.35)]";
 
   const addButtonClass = isRecommended
     ? "text-[#0E2A20] bg-linear-to-r from-[#e6be68] to-[#d9a13a] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]"
-    : "text-[#0E2A20] bg-linear-to-r from-[#fdba74] to-[#f59e0b] hover:shadow-[0_0_18px_rgba(253,186,116,0.4)]";
+    : "text-[#0E2A20] bg-linear-to-r from-[#e6be68] to-[#d9a13a] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]";
 
   return (
     <div
-      className={`${cardClass} relative overflow-hidden rounded-2xl border border-white/10 p-3 sm:p-4 shadow-lg shadow-green-950/20 transition-all duration-300 group flex flex-col hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/30 ${
+      className={`${cardClass} ${cardShadowClass} relative overflow-hidden rounded-2xl border border-white p-3 sm:p-4 transition-all duration-300 group flex flex-col hover:-translate-y-1.5 ${
         isRecommended
           ? "hover:ring-[#e6be68]/70"
-          : "hover:ring-[#fdba74]/40"
+          : "hover:ring-[#e6be68]/70"
       } hover:ring-2`}
     >
       {/* Top accent line */}
@@ -54,14 +94,14 @@ export default function ProductCard({
         className={`absolute inset-x-0 top-0 h-0.5 bg-linear-to-r ${
           isRecommended
             ? "from-[#e6be68] via-[#fcd34d] to-[#e6be68] opacity-70"
-            : "from-[#fdba74] via-[#fcd34d] to-[#fdba74] opacity-60"
+            : "from-[#e6be68] via-[#fcd34d] to-[#e6be68] opacity-70"
         } transition-opacity duration-300 group-hover:opacity-100`}
       />
 
       {/* Image */}
       <Link
         href={`/product/${product.slug}`}
-        className={`block relative w-full aspect-square mb-4 rounded-xl overflow-hidden ${imageTileClass} ring-1 ring-white/10`}
+        className={`block relative w-full aspect-square mb-4 rounded-xl overflow-hidden ${imageTileClass} ring-1 ${imageRingClass}`}
       >
         <div
           aria-hidden="true"
@@ -77,7 +117,7 @@ export default function ProductCard({
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <Package size={32} className="text-[#F3E3C5]/40" aria-hidden="true" />
+            <Package size={32} className={placeholderIconClass} aria-hidden="true" />
           </div>
         )}
         {discount > 0 && (
@@ -100,40 +140,36 @@ export default function ProductCard({
           {(product.categories || []).slice(0, 2).map((c) => (
             <span
               key={c._id}
-              className="inline-block px-2 py-0.5 text-[11px] font-medium text-[#fde0c3] bg-[#F3E3C5]/10 rounded-full ring-1 ring-[#F3E3C5]/10"
+              className={`inline-block px-2 py-0.5 text-[11px] font-medium ${categoryTagClass} rounded-full ring-1`}
             >
               {c.name}
             </span>
           ))}
           {product.featured && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-[#fcd34d] bg-[#F3E3C5]/10 rounded-full ring-1 ring-[#F3E3C5]/10">
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium ${featuredTagClass} rounded-full ring-1`}>
               <Sparkles size={11} aria-hidden="true" /> Featured
             </span>
           )}
         </div>
 
         <Link href={`/product/${product.slug}`}>
-          <h3 className="text-base font-semibold text-[#F3E3C5] line-clamp-2 min-h-12 hover:text-[#fdba74] transition-colors">
+          <h3 className={`text-base font-semibold ${titleClass} line-clamp-2 min-h-12 transition-colors`}>
             {product.name}
           </h3>
         </Link>
 
         {product.brand && (
-          <p className="text-[11px] uppercase tracking-widest text-[#D2C096]/80">
+          <p className={`text-[11px] uppercase tracking-widest ${brandClass}`}>
             {product.brand.name}
           </p>
         )}
 
         <div className="flex items-baseline gap-2 mt-1">
-          <span
-            className={`text-lg font-bold ${
-              isRecommended ? "text-[#fcd34d]" : "text-[#F3E3C5]"
-            }`}
-          >
+          <span className={`text-lg font-bold ${priceClass}`}>
             {formatCurrency(product.price)}
           </span>
           {product.mrp && product.mrp > product.price && (
-            <span className="text-sm text-[#EAD8B5]/60 line-through">
+            <span className={`text-sm ${mrpClass} line-through`}>
               {formatCurrency(product.mrp)}
             </span>
           )}
@@ -141,7 +177,7 @@ export default function ProductCard({
 
         <div
           className={`mt-auto pt-3 ${
-            variant === "default" ? "border-t border-white/10" : ""
+            variant === "default" ? `border-t ${dividerClass}` : ""
           }`}
         >
           <button
