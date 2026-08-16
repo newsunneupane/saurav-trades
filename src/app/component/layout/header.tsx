@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass } from "@tabler/icons-react";
+import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass, IconLogout } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "../cartContext";
 import { buildCategoryTree, type CategoryNode } from "@/lib/utils";
@@ -34,12 +34,24 @@ export default function Header({ categories }: Props) {
   const [mobileCatActive, setMobileCatActive] = useState<CategoryNode | null>(null);
   const [mobileCatHistory, setMobileCatHistory] = useState<CategoryNode[]>([]);
   const { cartCount } = useCart();
+  const headerRef = useRef<HTMLElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const explorePanelRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const element = headerRef.current;
+    if (!element) return;
+    const updateHeight = () => setHeaderHeight(element.offsetHeight);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -245,6 +257,7 @@ export default function Header({ categories }: Props) {
   return (
     <>
       <header
+        ref={headerRef}
         className={`fixed top-0 left-0 w-full z-50 ${
           scrolled ? "shadow-md shadow-black/25" : ""
         }`}
@@ -479,10 +492,14 @@ export default function Header({ categories }: Props) {
             </div>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#123A2B] border-b border-[#F3EAD4]/10 shadow-lg max-h-[calc(100dvh-8rem)] overflow-y-auto">
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-x-0 bottom-0 bg-[#123A2B] border-b border-[#F3EAD4]/10 shadow-lg overflow-y-auto z-40"
+          style={{ top: headerHeight ? `${headerHeight}px` : undefined }}
+        >
             <nav className="p-4 space-y-1">
               {navLinks.map((link) => (
                 <Link
@@ -559,11 +576,20 @@ export default function Header({ categories }: Props) {
                   <IconShoppingCartFilled size={20} aria-hidden="true" />
                   Cart ({cartCount})
                 </Link>
+                {user && (
+                  <a
+                    href="/api/auth/logout?next=/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#be123c]/15 text-[#fecaca] border border-[#be123c]/30 hover:bg-[#be123c]/25 transition-all"
+                  >
+                    <IconLogout size={20} aria-hidden="true" />
+                    Sign out
+                  </a>
+                )}
               </div>
             </nav>
           </div>
         )}
-      </header>
 
       {/* Explore Overlay */}
       {exploreOpen && (
