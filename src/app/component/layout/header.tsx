@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass, IconLogout } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "../cartContext";
 import { buildCategoryTree, type CategoryNode } from "@/lib/utils";
 import type { CategoryDTO } from "@/lib/types";
@@ -41,30 +41,33 @@ export default function Header({ categories }: Props) {
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const explorePanelRef = useRef<HTMLDivElement>(null);
-  const lastScrollY = useRef(0);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+
+  const measureHeader = useCallback(() => {
+    if (headerRef.current) setHeaderHeight(headerRef.current.offsetHeight);
+  }, []);
 
   useEffect(() => {
     const element = headerRef.current;
     if (!element) return;
-    const updateHeight = () => setHeaderHeight(element.offsetHeight);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
+    measureHeader();
+    const observer = new ResizeObserver(measureHeader);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [measureHeader]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const id = requestAnimationFrame(measureHeader);
+    if (mobileMenuRef.current) mobileMenuRef.current.scrollTop = 0;
+    return () => cancelAnimationFrame(id);
+  }, [mobileMenuOpen, measureHeader]);
 
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
-      const delta = y - lastScrollY.current;
-      lastScrollY.current = y;
       setScrolled(y > 10);
-      setMobileSearchHidden((prev) => {
-        if (y <= 48) return false;
-        if (delta > 0) return true;
-        if (delta < 0) return false;
-        return prev;
-      });
+      setMobileSearchHidden(y > 48);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll);
@@ -387,13 +390,15 @@ export default function Header({ categories }: Props) {
             {/* Row 2 — Mobile Search (smoothly collapses away when scrolled) */}
             <div
               className={`order-1 lg:hidden grid transition-all duration-300 ease-out ${
-                mobileMenuOpen || !mobileSearchHidden
+                !mobileSearchHidden
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0 pointer-events-none"
               }`}
-              inert={mobileSearchHidden && !mobileMenuOpen}
+              inert={mobileSearchHidden}
             >
-              <div className="overflow-hidden min-h-0">
+              <div
+                className={`min-h-0 ${!mobileSearchHidden ? "" : "overflow-hidden"}`}
+              >
                 <div className="pb-3">
                   <SearchBar
                     categories={categories}
@@ -497,6 +502,7 @@ export default function Header({ categories }: Props) {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div
+          ref={mobileMenuRef}
           className="lg:hidden fixed inset-x-0 bottom-0 bg-[#123A2B] border-b border-[#F3EAD4]/10 shadow-lg overflow-y-auto z-40"
           style={{ top: headerHeight ? `${headerHeight}px` : undefined }}
         >

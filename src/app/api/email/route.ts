@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { connectDB } from "@/lib/db";
+import { Message } from "@/lib/models";
 
 const apiKey = process.env.BREVO_API_KEY;
 const sender = process.env.BREVO_SENDER;
@@ -18,15 +20,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2️⃣ Validate env variables
+    // 2️⃣ Save message to the database (always available in admin panel)
+    await connectDB();
+    await Message.create({
+      name: senderName,
+      email: senderEmail,
+      phone: senderPhone,
+      message,
+    });
+
+    // 3️⃣ Send Email (best-effort, only when Brevo is configured)
     if (!apiKey || !sender || !brevoEmail || !receiverEmail) {
       return Response.json(
-        { message: "Email configuration missing" },
-        { status: 500 }
+        { message: "Message sent successfully" },
+        { status: 200 }
       );
     }
 
-    // 3️⃣ Send Email
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
@@ -138,15 +148,11 @@ export async function POST(req: NextRequest) {
     });
 
     if (!response.ok) {
-      const err = await response.text();
-      return Response.json(
-        { message: "Brevo failed", error: err },
-        { status: 500 }
-      );
+      console.error("Brevo send error:", await response.text());
     }
 
     return Response.json(
-      { message: "Email sent successfully" },
+      { message: "Message sent successfully" },
       { status: 200 }
     );
   } catch (error: unknown) {

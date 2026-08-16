@@ -80,6 +80,16 @@ export interface ISetting extends Document {
   updatedAt: Date;
 }
 
+export interface IMessage extends Document {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  read: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 // ==========================================
 // 2. Mongoose Schemas
 // ==========================================
@@ -174,6 +184,19 @@ const SettingSchema = new Schema<ISetting>(
   { timestamps: true }
 );
 
+const MessageSchema = new Schema<IMessage>(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, lowercase: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    message: { type: String, required: true, trim: true },
+    read: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+MessageSchema.index({ read: 1, createdAt: -1 });
+
 // ==========================================
 // 3. Export Models
 // ==========================================
@@ -188,3 +211,5 @@ export const Product: Model<IProduct> =
 export const Order: Model<IOrder> = mongoose.models.Order || model<IOrder>("Order", OrderSchema);
 export const Setting: Model<ISetting> =
   mongoose.models.Setting || model<ISetting>("Setting", SettingSchema);
+export const Message: Model<IMessage> =
+  mongoose.models.Message || model<IMessage>("Message", MessageSchema);
