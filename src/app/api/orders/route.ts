@@ -34,6 +34,12 @@ export async function POST(req: NextRequest) {
       if (!product || !product.active) {
         return Response.json({ message: `Product not available: ${line.name}` }, { status: 400 });
       }
+      if (Number(product.stock) < qty) {
+        return Response.json(
+          { message: `Only ${product.stock} ${product.stock === 1 ? "unit" : "units"} available for ${product.name}` },
+          { status: 400 }
+        );
+      }
       validItems.push({
         productId: String(product._id),
         name: product.name,

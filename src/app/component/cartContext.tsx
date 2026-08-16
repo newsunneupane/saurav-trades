@@ -89,7 +89,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [cart]
   );
 
-  const cartCount = cart.reduce((sum, p) => sum + p.quantity, 0);
+  const cartCount = cart.length;
   const subtotal = cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
 
   return (
