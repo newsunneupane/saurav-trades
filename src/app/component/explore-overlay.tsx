@@ -71,7 +71,7 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
             onClick={() => toggleExpand(node._id)}
             aria-label={isExpanded ? "Collapse" : "Expand"}
             aria-expanded={isExpanded}
-            className="p-1 rounded-md text-[#78716c] hover:text-[#b45309] hover:bg-[#EAD9B5] cursor-pointer"
+            className="p-1 rounded-md text-[var(--ocean-text-muted)] hover:text-[var(--ocean-accent-dark)] hover:bg-[var(--ocean-surface)] cursor-pointer"
           >
             {node.children.length > 0 ? (
               isExpanded ? (
@@ -91,8 +91,8 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
             aria-pressed={isSelected}
             className={`flex-1 rounded-lg px-2 py-1 text-left text-sm cursor-pointer transition-colors ${
               isSelected
-                ? "bg-[#0E2A20] text-[#F3E3C5] font-semibold"
-                : "text-[#57534e] hover:bg-green-50"
+                ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)] font-semibold"
+                : "text-[var(--ocean-text-secondary)] hover:bg-green-50"
             }`}
           >
             {node.name}
@@ -172,23 +172,23 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
       <div className="ocean-blob ocean-blob-2 opacity-20" />
 
       {/* Header */}
-      <div className="relative sticky top-0 z-10 flex items-start justify-between gap-4 p-6 sm:p-8 md:p-10 bg-[#EEDFC0]/95 backdrop-blur border-b border-[#0E2A20]/10">
+      <div className="relative sticky top-0 z-10 flex items-start justify-between gap-4 p-6 sm:p-8 md:p-10 bg-[color-mix(in_srgb,var(--ocean-surface)_95%,transparent)] backdrop-blur border-b border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#b45309]">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[var(--ocean-accent-dark)]">
             <IconCompass size={15} aria-hidden="true" />
             Explore
           </p>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#0E2A20]">
+          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[var(--ocean-text)]">
             Explore Saurav Trades
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-[#57534e]">
+          <p className="mt-2 text-sm sm:text-base text-[var(--ocean-text-secondary)]">
             Pick a filter, then apply to see matching products.
           </p>
         </div>
         <button
           onClick={onClose}
           aria-label="Close explore menu"
-          className="shrink-0 inline-flex items-center justify-center min-w-11 min-h-11 rounded-full glass-light text-[#0E2A20] hover:text-[#b45309] hover:bg-[#EAD9B5] transition-all cursor-pointer"
+          className="shrink-0 inline-flex items-center justify-center min-w-11 min-h-11 rounded-full glass-light text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)] hover:bg-[var(--ocean-surface)] transition-all cursor-pointer"
         >
           <IconX size={22} aria-hidden="true" />
         </button>
@@ -200,17 +200,17 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
           role="tablist"
           aria-label="Filter options"
           onKeyDown={onTabListKeyDown}
-          className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#0E2A20]/10 space-y-4"
+          className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-[#0E2A20]">
+            <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--ocean-text)]">
               Filters
             </h3>
             {hasFilters && (
               <button
                 type="button"
                 onClick={clearAll}
-                className="text-xs font-medium text-[#be123c] hover:underline cursor-pointer"
+                className="text-xs font-medium text-[var(--ocean-danger)] hover:underline cursor-pointer"
               >
                 Clear all
               </button>
@@ -230,15 +230,15 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${
                   activeFilter === tab.id
-                    ? "bg-[#0E2A20] text-[#F3E3C5]"
-                    : "text-[#57534e] hover:bg-green-50 hover:text-[#0E2A20]"
+                    ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)]"
+                    : "text-[var(--ocean-text-secondary)] hover:bg-green-50 hover:text-[var(--ocean-text)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
                   <tab.icon
                     size={17}
                     aria-hidden="true"
-                    className={activeFilter === tab.id ? "text-[#fdba74]" : "text-[#948E71]"}
+                    className={activeFilter === tab.id ? "text-[var(--ocean-accent)]" : "text-[var(--ocean-text-muted)]"}
                   />
                   <span>{tab.label}</span>
                 </span>
@@ -247,8 +247,8 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
                   aria-hidden="true"
                   className={
                     activeFilter === tab.id
-                      ? "text-[#fdba74]"
-                      : "text-[#a3a39b] group-hover:text-[#0E2A20]"
+                      ? "text-[var(--ocean-accent)]"
+                      : "text-[var(--ocean-text-muted)] group-hover:text-[var(--ocean-text)]"
                   }
                 />
               </button>
@@ -268,8 +268,8 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   activeFilter === tab.id
-                    ? "bg-[#0E2A20] text-[#F3E3C5]"
-                    : "glass-light text-[#0E2A20] hover:text-[#b45309]"
+                    ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)]"
+                    : "glass-light text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)]"
                 }`}
               >
                 <tab.icon size={14} aria-hidden="true" />
@@ -287,7 +287,7 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
               id="explore-panel-categories"
               aria-labelledby="explore-tab-categories"
             >
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#948E71]">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ocean-text-muted)]">
                 Filter by Category
               </h4>
               <div className="max-h-80 overflow-y-auto pr-1 space-y-0.5">
@@ -302,7 +302,7 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
               id="explore-panel-price"
               aria-labelledby="explore-tab-price"
             >
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#948E71]">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ocean-text-muted)]">
                 Filter by Price (₹)
               </h4>
               <div className="flex items-center gap-2">
@@ -313,9 +313,9 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
                   value={priceMin}
                   onChange={(e) => setPriceMin(e.target.value)}
                   aria-label="Min price"
-                  className="w-full min-w-0 rounded-xl border border-[#0E2A20]/15 bg-[#F3EAD4] px-3 py-2 text-sm text-[#1c332a] focus:ring-2 focus:ring-[#fdba74]/60 focus:outline-none"
+                  className="w-full min-w-0 rounded-xl border border-[color-mix(in_srgb,var(--ocean-panel)_15%,transparent)] bg-[var(--ocean-surface-light)] px-3 py-2 text-sm text-[var(--ocean-text)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] focus:outline-none"
                 />
-                <span className="text-[#78716c]">–</span>
+                <span className="text-[var(--ocean-text-muted)]">–</span>
                 <input
                   type="number"
                   min="0"
@@ -323,7 +323,7 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
                   value={priceMax}
                   onChange={(e) => setPriceMax(e.target.value)}
                   aria-label="Max price"
-                  className="w-full min-w-0 rounded-xl border border-[#0E2A20]/15 bg-white px-3 py-2 text-sm text-[#1c332a] focus:ring-2 focus:ring-[#fdba74]/60 focus:outline-none"
+                  className="w-full min-w-0 rounded-xl border border-[color-mix(in_srgb,var(--ocean-panel)_15%,transparent)] bg-[var(--ocean-surface-light)] px-3 py-2 text-sm text-[var(--ocean-text)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] focus:outline-none"
                 />
               </div>
             </section>
@@ -335,27 +335,27 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
               id="explore-panel-brands"
               aria-labelledby="explore-tab-brands"
             >
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#948E71]">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ocean-text-muted)]">
                 Filter by Brand
               </h4>
               <div className="brand-scrollbar max-h-80 overflow-y-auto pr-1 space-y-1">
                 {brands.length === 0 && (
-                  <p className="text-sm text-[#78716c]">Loading brands…</p>
+                  <p className="text-sm text-[var(--ocean-text-muted)]">Loading brands…</p>
                 )}
                 {brands.map((b) => {
                   const checked = selectedBrands.has(b._id);
                   return (
                     <label
                       key={b._id}
-                      className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm cursor-pointer transition-colors text-[#57534e] hover:bg-green-50"
+                      className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm cursor-pointer transition-colors text-[var(--ocean-text-secondary)] hover:bg-green-50"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleBrand(b._id)}
-                        className="size-4 accent-[#0E2A20] cursor-pointer"
+                        className="size-4 accent-[var(--ocean-accent)] cursor-pointer"
                       />
-                      <span className={checked ? "font-semibold text-[#0E2A20]" : ""}>
+                      <span className={checked ? "font-semibold text-[var(--ocean-text)]" : ""}>
                         {b.name}
                       </span>
                     </label>
@@ -368,18 +368,18 @@ export default function ExploreOverlay({ categories, onClose }: Props) {
       </div>
 
       {/* Apply footer */}
-      <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 border-t border-[#0E2A20]/10 bg-[#EEDFC0]/95 backdrop-blur p-4 sm:p-6">
+      <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 border-t border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] bg-[color-mix(in_srgb,var(--ocean-surface)_95%,transparent)] backdrop-blur p-4 sm:p-6">
         <button
           type="button"
           onClick={clearAll}
-          className="rounded-full px-5 py-2.5 text-sm font-medium text-[#57534e] hover:bg-green-50 cursor-pointer"
+          className="rounded-full px-5 py-2.5 text-sm font-medium text-[var(--ocean-text-secondary)] hover:bg-green-50 cursor-pointer"
         >
           Clear all
         </button>
         <button
           type="button"
           onClick={applyFilters}
-          className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-[#fdba74] to-[#f59e0b] px-6 py-2.5 text-sm font-semibold text-[#0E2A20] shadow-lg shadow-orange-900/20 hover:shadow-xl active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] px-6 py-2.5 text-sm font-semibold text-[var(--ocean-text)] shadow-lg shadow-orange-900/20 hover:shadow-xl active:scale-95 transition-all cursor-pointer"
         >
           Apply &amp; view products
           <IconChevronRight size={16} aria-hidden="true" />

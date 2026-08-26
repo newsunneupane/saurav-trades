@@ -24,28 +24,28 @@ export const metadata: Metadata = {
   description:
     "Saurav Trades — quality goods, after-sales service. Browse our catalog, filter by category and brand, and order easily.",
   keywords: [
-    "electronics",
-    "home appliances",
+    "distributor",
+    "household goods supplier",
+    "daily essentials",
+    "shop supplies",
     "Saurav Trades",
-    "Nepal electronics store",
-    "water purifier",
-    "kitchen appliances",
+    "kitchen and cleaning",
   ],
   authors: [{ name: "Saurav Trades" }],
   openGraph: {
     type: "website",
     siteName: "Saurav Trades",
     title: "Saurav Trades — Goods Store",
-    description:
-      "Quality electronics, home appliances and reliable after-sales service. Browse, filter and order easily.",
+      description:
+        "Saurav Trades is a distributor of everyday household items, supplying shops and sellers with reliable delivery.",
     url: SITE_URL,
     images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Saurav Trades" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Saurav Trades — Goods Store",
-    description:
-      "Quality electronics, home appliances and reliable after-sales service.",
+      description:
+        "Saurav Trades is a distributor of everyday household items, supplying shops and sellers.",
     images: [`${SITE_URL}/og.png`],
   },
   robots: {

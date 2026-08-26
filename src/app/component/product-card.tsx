@@ -25,67 +25,67 @@ export default function ProductCard({
   const isRecommended = variant === "recommended";
 
   const cardClass = isRecommended
-    ? "bg-white ring-1 ring-[#e6be68]/50"
-    : "bg-linear-to-b from-[#EAF4ED] to-[#E0EEE5] ring-1 ring-[#0E2A20]/10";
+    ? "bg-[var(--ocean-surface-light)] ring-1 ring-[var(--ocean-accent)]"
+    : "bg-linear-to-b from-[var(--ocean-surface-light)] to-[var(--ocean-surface)] ring-1 ring-[var(--ocean-border)]";
 
   const cardShadowClass = isRecommended
-    ? "shadow-md shadow-[#0A1F16]/5 hover:shadow-xl"
-    : "shadow-md shadow-[#0A1F16]/5 hover:shadow-xl";
+    ? "shadow-md shadow-[color-mix(in_srgb,var(--ocean-panel-deep)_5%,transparent)] hover:shadow-xl"
+    : "shadow-md shadow-[color-mix(in_srgb,var(--ocean-panel-deep)_5%,transparent)] hover:shadow-xl";
 
   const imageTileClass = isRecommended
-    ? "bg-linear-to-br from-[#FBF5E6] to-[#F3EAD4]"
-    : "bg-linear-to-br from-[#F3F8F4] to-[#E4F0E7]";
+    ? "bg-linear-to-br from-[var(--ocean-surface-light)] to-[var(--ocean-surface)]"
+    : "bg-linear-to-br from-[var(--ocean-surface-light)] to-[var(--ocean-surface)]";
 
   const imageRingClass = isRecommended
-    ? "ring-[#0E2A20]/5"
-    : "ring-[#0E2A20]/5";
+    ? "ring-[var(--ocean-border)]"
+    : "ring-[var(--ocean-border)]";
 
   const placeholderIconClass = isRecommended
-    ? "text-[#D2C096]"
-    : "text-[#9DBBA8]";
+    ? "text-[var(--ocean-on-panel-muted)]"
+    : "text-[var(--ocean-text-muted)]";
 
   const categoryTagClass = isRecommended
-    ? "text-[#1c332a] bg-[#F3EAD4]/80 ring-[#0E2A20]/10"
-    : "text-[#1c332a] bg-[#DCEBE1]/80 ring-[#0E2A20]/10";
+    ? "text-[var(--ocean-text)] bg-[color-mix(in_srgb,var(--ocean-surface-light)_80%,transparent)] ring-[var(--ocean-border)]"
+    : "text-[var(--ocean-text)] bg-[color-mix(in_srgb,var(--ocean-surface-light)_80%,transparent)] ring-[var(--ocean-border)]";
 
   const featuredTagClass = isRecommended
-    ? "text-[#b45309] bg-[#F3EAD4]/80 ring-[#f59e0b]/25"
-    : "text-[#b45309] bg-[#DCEBE1]/80 ring-[#f59e0b]/25";
+    ? "text-[var(--ocean-accent-dark)] bg-[color-mix(in_srgb,var(--ocean-surface-light)_80%,transparent)] ring-[color-mix(in_srgb,var(--ocean-accent-dark)_25%,transparent)]"
+    : "text-[var(--ocean-accent-dark)] bg-[color-mix(in_srgb,var(--ocean-surface-light)_80%,transparent)] ring-[color-mix(in_srgb,var(--ocean-accent-dark)_25%,transparent)]";
 
   const titleClass = isRecommended
-    ? "text-[#0E2A20] hover:text-[#b45309]"
-    : "text-[#0E2A20] hover:text-[#b45309]";
+    ? "text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)]"
+    : "text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)]";
 
   const brandClass = isRecommended
-    ? "text-[#948E71]/80"
-    : "text-[#6B7D70]/80";
+    ? "text-[color-mix(in_srgb,var(--ocean-text-muted)_80%,transparent)]"
+    : "text-[color-mix(in_srgb,var(--ocean-text-muted)_80%,transparent)]";
 
   const priceClass = isRecommended
-    ? "text-[#b45309]"
-    : "text-[#2a5a44]";
+    ? "text-[var(--ocean-accent-dark)]"
+    : "text-[var(--ocean-secondary)]";
 
   const mrpClass = isRecommended
-    ? "text-[#a8a29e]"
-    : "text-[#a8a29e]";
+    ? "text-[var(--ocean-text-muted)]"
+    : "text-[var(--ocean-text-muted)]";
 
   const dividerClass = isRecommended
-    ? "border-[#0E2A20]/10"
-    : "border-[#0E2A20]/10";
+    ? "border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]"
+    : "border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]";
 
   const saleBadgeClass = isRecommended
-    ? "bg-linear-to-r from-[#e6be68] to-[#d9a13a] text-[#0E2A20] shadow-[0_4px_14px_rgba(217,161,58,0.35)]"
-    : "bg-linear-to-r from-[#e6be68] to-[#d9a13a] text-[#0E2A20] shadow-[0_4px_14px_rgba(217,161,58,0.35)]";
+    ? "bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-[var(--ocean-text)] shadow-[0_4px_14px_rgba(217,161,58,0.35)]"
+    : "bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-[var(--ocean-text)] shadow-[0_4px_14px_rgba(217,161,58,0.35)]";
 
   const addButtonClass = isRecommended
-    ? "text-[#0E2A20] bg-linear-to-r from-[#e6be68] to-[#d9a13a] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]"
-    : "text-[#0E2A20] bg-linear-to-r from-[#e6be68] to-[#d9a13a] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]";
+    ? "text-[var(--ocean-text)] bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]"
+    : "text-[var(--ocean-text)] bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] hover:shadow-[0_0_18px_rgba(230,190,104,0.4)]";
 
   return (
     <div
       className={`${cardClass} ${cardShadowClass} relative overflow-hidden rounded-2xl border border-white p-3 sm:p-4 transition-all duration-300 group flex flex-col hover:-translate-y-1.5 ${
         isRecommended
-          ? "hover:ring-[#e6be68]/70"
-          : "hover:ring-[#e6be68]/70"
+          ? "hover:ring-[color-mix(in_srgb,var(--ocean-accent)_70%,transparent)]"
+          : "hover:ring-[color-mix(in_srgb,var(--ocean-accent)_70%,transparent)]"
       } hover:ring-2`}
     >
       {/* Top accent line */}
@@ -93,8 +93,8 @@ export default function ProductCard({
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 h-0.5 bg-linear-to-r ${
           isRecommended
-            ? "from-[#e6be68] via-[#fcd34d] to-[#e6be68] opacity-70"
-            : "from-[#e6be68] via-[#fcd34d] to-[#e6be68] opacity-70"
+            ? "from-[var(--ocean-accent)] via-[var(--ocean-accent)] to-[var(--ocean-accent)] opacity-70"
+            : "from-[var(--ocean-accent)] via-[var(--ocean-accent)] to-[var(--ocean-accent)] opacity-70"
         } transition-opacity duration-300 group-hover:opacity-100`}
       />
 
@@ -128,7 +128,7 @@ export default function ProductCard({
           </span>
         )}
         {inCart && (
-          <div className="absolute top-2 right-2 size-6 bg-linear-to-br from-[#22c55e] to-[#16a34a] rounded-full flex items-center justify-center shadow-lg shadow-green-900/40">
+          <div className="absolute top-2 right-2 size-6 bg-linear-to-br from-[var(--ocean-success)] to-[var(--ocean-success)] rounded-full flex items-center justify-center shadow-lg shadow-green-900/40">
             <Check size={14} className="text-white" aria-hidden="true" />
           </div>
         )}
@@ -195,7 +195,7 @@ export default function ProductCard({
             disabled={inCart}
             className={`w-full min-h-10 px-3.5 py-2 rounded-xl font-medium transition-all duration-300 text-xs sm:text-sm flex items-center justify-center gap-2 ${
               inCart
-                ? "bg-linear-to-r from-[#22c55e] to-[#16a34a] text-white shadow-lg shadow-green-900/30 cursor-default"
+                ? "bg-linear-to-r from-[var(--ocean-success)] to-[var(--ocean-success)] text-white shadow-lg shadow-green-900/30 cursor-default"
                 : `${addButtonClass} hover:-translate-y-0.5 active:scale-95 cursor-pointer`
             }`}
           >

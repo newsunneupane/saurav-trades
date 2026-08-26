@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, ChevronLeft, ChevronRight, ChevronDown, Package, X } from "lucide-react";
 import ProductCard from "./product-card";
 import type { BrandDTO, CategoryDTO, ProductDTO } from "@/lib/types";
@@ -76,7 +77,6 @@ interface Props {
   initialCategories?: CategoryDTO[];
   initialBrands?: BrandDTO[];
   initialCategorySlug?: string;
-  initialBrandSlug?: string;
   initialPriceMin?: string;
   initialPriceMax?: string;
   initialBrandSlugs?: string[];
@@ -93,7 +93,6 @@ export default function ProductListing({
   initialCategories,
   initialBrands,
   initialCategorySlug,
-  initialBrandSlug,
   initialPriceMin,
   initialPriceMax,
   initialBrandSlugs,
@@ -123,6 +122,19 @@ export default function ProductListing({
   const [sortKey, setSortKey] = useState<"featured" | "price_asc" | "price_desc" | "newest">("featured");
   const resultsSearchRef = useRef<HTMLInputElement>(null);
 
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const bySlugCat = useMemo(
+    () => new Map(categories.map((c) => [c.slug, c._id])),
+    [categories]
+  );
+  const bySlugBrand = useMemo(
+    () => new Map(brands.map((b) => [b.slug, b._id])),
+    [brands]
+  );
+
   const loadData = useCallback(async () => {
     try {
       const params = new URLSearchParams();
@@ -151,47 +163,67 @@ export default function ProductListing({
     if (!hasInitial) loadData();
   }, [hasInitial, loadData]);
 
+  // Sync filter state from the URL (source of truth) or the initial props.
   useEffect(() => {
-    if (initialCategorySlug && categories.length > 0) {
-      const cat = categories.find((c) => c.slug === initialCategorySlug);
+    const q = searchParams.get("q") ?? "";
+    const catSlug = searchParams.get("cat");
+    const brandSlugs = (searchParams.get("brands") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const min = searchParams.get("min") ?? "";
+    const max = searchParams.get("max") ?? "";
+    const sort = (searchParams.get("sort") as typeof sortKey) || "featured";
+    const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+
+    setSearchQuery(q);
+    setSelectedCategory(
+      catSlug
+        ? bySlugCat.get(catSlug) ?? null
+        : initialCategorySlug
+        ? bySlugCat.get(initialCategorySlug) ?? null
+        : null
+    );
+    setSelectedBrands(
+      brandSlugs.length
+        ? brandSlugs
+            .map((s) => bySlugBrand.get(s))
+            .filter((id): id is string => Boolean(id))
+        : initialBrandSlugs
+        ? initialBrandSlugs
+            .map((s) => bySlugBrand.get(s))
+            .filter((id): id is string => Boolean(id))
+        : []
+    );
+    setPriceMin(min || initialPriceMin || "");
+    setPriceMax(max || initialPriceMax || "");
+    setSortKey(sort);
+    setCurrentPage(page);
+
+    if (catSlug) {
+      const cat = categories.find((c) => c.slug === catSlug);
       if (cat) {
-        setSelectedCategory(cat._id);
         const ancestors: string[] = [cat._id];
         const byId = new Map(categories.map((c) => [c._id, c]));
         let cursor = cat.parentId;
         while (cursor) {
           ancestors.push(cursor);
-          const parent = byId.get(cursor);
-          cursor = parent?.parentId ?? null;
+          cursor = byId.get(cursor)?.parentId ?? null;
         }
         setExpandedCats((prev) => new Set([...prev, ...ancestors]));
       }
     }
-  }, [initialCategorySlug, categories]);
-
-  useEffect(() => {
-    if (initialBrandSlug && brands.length > 0) {
-      const b = brands.find((x) => x.slug === initialBrandSlug);
-      if (b) setSelectedBrands([b._id]);
-    }
-  }, [initialBrandSlug, brands]);
-
-  useEffect(() => {
-    if (initialPriceMin) setPriceMin(initialPriceMin);
-  }, [initialPriceMin]);
-
-  useEffect(() => {
-    if (initialPriceMax) setPriceMax(initialPriceMax);
-  }, [initialPriceMax]);
-
-  useEffect(() => {
-    if (initialBrandSlugs && initialBrandSlugs.length > 0 && brands.length > 0) {
-      const ids = initialBrandSlugs
-        .map((slug) => brands.find((b) => b.slug === slug)?._id)
-        .filter((id): id is string => Boolean(id));
-      if (ids.length > 0) setSelectedBrands(ids);
-    }
-  }, [initialBrandSlugs, brands]);
+  }, [
+    searchParams,
+    categories,
+    brands,
+    bySlugCat,
+    bySlugBrand,
+    initialCategorySlug,
+    initialBrandSlugs,
+    initialPriceMin,
+    initialPriceMax,
+  ]);
 
   const tree = useMemo(() => buildTree(categories), [categories]);
 
@@ -223,6 +255,46 @@ export default function ProductListing({
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, selectedBrands, priceMin, priceMax, sortKey]);
+
+  // Keep the URL in sync with the active filters (shareable / bookmarkable).
+  const buildQs = useCallback(() => {
+    const p = new URLSearchParams();
+    if (searchQuery) p.set("q", searchQuery);
+    if (selectedCategory) {
+      const c = categories.find((c) => c._id === selectedCategory);
+      if (c) p.set("cat", c.slug);
+    }
+    if (selectedBrands.length) {
+      const slugs = selectedBrands
+        .map((id) => brands.find((b) => b._id === id)?.slug)
+        .filter((s): s is string => Boolean(s));
+      if (slugs.length) p.set("brands", slugs.join(","));
+    }
+    if (priceMin) p.set("min", priceMin);
+    if (priceMax) p.set("max", priceMax);
+    if (sortKey !== "featured") p.set("sort", sortKey);
+    if (currentPage > 1) p.set("page", String(currentPage));
+    return p.toString();
+  }, [searchQuery, selectedCategory, selectedBrands, priceMin, priceMax, sortKey, currentPage, categories, brands]);
+
+  const urlEquals = useCallback(
+    (qs: string) => {
+      const a = new URLSearchParams(qs);
+      const keys = new Set([...a.keys(), ...searchParams.keys()]);
+      for (const k of keys) {
+        if ((a.get(k) ?? "") !== (searchParams.get(k) ?? "")) return false;
+      }
+      return true;
+    },
+    [searchParams]
+  );
+
+  useEffect(() => {
+    const qs = buildQs();
+    if (!urlEquals(qs)) {
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }
+  }, [buildQs, urlEquals, router, pathname]);
 
   const sortedProducts = useMemo(() => {
     const list = filteredProducts.slice();
@@ -320,7 +392,7 @@ export default function ProductListing({
               onClick={() => toggleExpand(node._id)}
               aria-label={`Expand ${node.name}`}
               aria-expanded={isExpanded}
-              className="p-1 text-[#78716c] hover:text-[#0E2A20] cursor-pointer"
+              className="p-1 text-[var(--ocean-text-muted)] hover:text-[var(--ocean-text)] cursor-pointer"
             >
               <ChevronDown
                 size={14}
@@ -352,8 +424,8 @@ export default function ProductListing({
             aria-pressed={isSelected}
             className={`flex-1 text-left text-sm py-1.5 rounded-lg px-2 cursor-pointer transition-colors ${
               isSelected
-                ? "bg-[#0E2A20] text-[#F3E3C5] font-semibold"
-                : "text-[#57534e] hover:bg-green-50 hover:text-[#0E2A20]"
+                ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)] font-semibold"
+                : "text-[var(--ocean-text-secondary)] hover:bg-green-50 hover:text-[var(--ocean-text)]"
             }`}
             style={{ paddingLeft: node.depth * 8 + 8 }}
           >
@@ -380,7 +452,7 @@ export default function ProductListing({
     <div className="space-y-6">
       {/* Categories */}
       <div>
-        <h3 className="text-sm font-bold text-[#0E2A20] uppercase tracking-wide mb-3 px-2">
+        <h3 className="text-sm font-bold text-[var(--ocean-text)] uppercase tracking-wide mb-3 px-2">
           Categories
         </h3>
         <button
@@ -391,8 +463,8 @@ export default function ProductListing({
           aria-pressed={!selectedCategory}
           className={`w-full text-left text-sm py-1.5 rounded-lg px-2 cursor-pointer transition-colors ${
             !selectedCategory
-              ? "bg-[#0E2A20] text-[#F3E3C5] font-semibold"
-              : "text-[#57534e] hover:bg-green-50"
+              ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)] font-semibold"
+              : "text-[var(--ocean-text-secondary)] hover:bg-green-50"
           }`}
         >
           All Categories
@@ -401,8 +473,8 @@ export default function ProductListing({
       </div>
 
       {/* Brands */}
-      <div className="border-t border-[#0E2A20]/10 pt-5">
-        <h3 className="text-sm font-bold text-[#0E2A20] uppercase tracking-wide mb-3 px-2">
+      <div className="border-t border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] pt-5">
+        <h3 className="text-sm font-bold text-[var(--ocean-text)] uppercase tracking-wide mb-3 px-2">
           Brands
         </h3>
         <div className="space-y-1">
@@ -419,18 +491,18 @@ export default function ProductListing({
               aria-pressed={selectedBrands.includes(b._id)}
               className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm cursor-pointer transition-colors ${
                 selectedBrands.includes(b._id)
-                  ? "bg-[#0E2A20] text-[#F3E3C5] font-semibold"
-                  : "text-[#57534e] hover:bg-green-50"
+                  ? "bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)] font-semibold"
+                  : "text-[var(--ocean-text-secondary)] hover:bg-green-50"
               }`}
             >
               <span>{b.name}</span>
               {typeof b.productCount === "number" && (
-                <span className="text-xs text-[#a3a39b]">{b.productCount}</span>
+                <span className="text-xs text-[var(--ocean-text-muted)]">{b.productCount}</span>
               )}
             </button>
           ))}
           {brands.length === 0 && (
-            <p className="text-sm text-[#78716c] px-2">No brands yet</p>
+            <p className="text-sm text-[var(--ocean-text-muted)] px-2">No brands yet</p>
           )}
         </div>
       </div>
@@ -440,7 +512,7 @@ export default function ProductListing({
   return (
     <section
       id="products"
-      className="py-16 relative overflow-hidden bg-linear-to-b from-[#F0DFC2] to-[#F3EAD4]"
+      className="py-16 relative overflow-hidden bg-linear-to-b from-[var(--ocean-surface-light)] to-[var(--ocean-surface-light)]"
     >
       <div className="ocean-blob ocean-blob-1" />
       <div className="ocean-blob ocean-blob-2" />
@@ -450,7 +522,7 @@ export default function ProductListing({
           {/* Sidebar - Desktop */}
           {!compact && (
             <aside className="hidden lg:block w-64 shrink-0">
-              <div className="sticky top-24 rounded-2xl p-5 bg-white ring-1 ring-[#0E2A20]/10 shadow-sm">{sidebarContent}</div>
+              <div className="sticky top-24 rounded-2xl p-5 bg-[var(--ocean-surface-light)] ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] shadow-sm">{sidebarContent}</div>
             </aside>
           )}
 
@@ -460,11 +532,11 @@ export default function ProductListing({
             {pageHeader && (
               <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-[#0E2A20]">{title}</h1>
-                  {subtitle && <p className="mt-1 text-sm text-[#57534e]">{subtitle}</p>}
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ocean-text)]">{title}</h1>
+                  {subtitle && <p className="mt-1 text-sm text-[var(--ocean-text-secondary)]">{subtitle}</p>}
                 </div>
                 {filteredProducts.length > 0 && (
-                  <label className="hidden md:flex shrink-0 items-center gap-2 text-sm text-[#57534e]">
+                  <label className="hidden md:flex shrink-0 items-center gap-2 text-sm text-[var(--ocean-text-secondary)]">
                     Sort by
                     <span className="relative inline-flex items-center">
                       <select
@@ -475,7 +547,7 @@ export default function ProductListing({
                           )
                         }
                         aria-label="Sort results"
-                        className="appearance-none rounded-xl border-0 bg-[#F3EAD4] py-2.5 pl-3 pr-8 text-sm font-medium text-[#0E2A20] outline-none focus:ring-2 focus:ring-[#fdba74]/60 cursor-pointer"
+                        className="appearance-none rounded-xl border-0 bg-[var(--ocean-surface-light)] py-2.5 pl-3 pr-8 text-sm font-medium text-[var(--ocean-text)] outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] cursor-pointer"
                       >
                         <option value="featured">Featured</option>
                         <option value="price_asc">Price: Low to High</option>
@@ -485,7 +557,7 @@ export default function ProductListing({
                       <ChevronDown
                         size={16}
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                       />
                     </span>
                   </label>
@@ -496,12 +568,12 @@ export default function ProductListing({
             {/* Filters */}
             <div className="mb-2 md:mb-8 flex flex-col md:flex-row gap-2 md:gap-4 items-start">
               <div className="flex-1 w-full">
-                <div className="flex items-stretch rounded-xl bg-white ring-1 ring-[#0E2A20]/25 transition-shadow focus-within:ring-2 focus-within:ring-[#fdba74]">
+                <div className="flex items-stretch rounded-xl bg-[var(--ocean-surface-light)] ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_25%,transparent)] transition-shadow focus-within:ring-2 focus-within:ring-[var(--ocean-accent)]">
                   <div className="relative flex min-w-0 flex-1 items-center">
                     <Search
                       size={16}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3 text-[#948E71]"
+                      className="pointer-events-none absolute left-3 text-[var(--ocean-text-muted)]"
                     />
                     <input
                       ref={resultsSearchRef}
@@ -510,14 +582,14 @@ export default function ProductListing({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       aria-label="Search products"
-                      className="w-full appearance-none bg-transparent pl-9 pr-2.5 py-2 text-sm text-[#0E2A20] outline-none placeholder:text-[#948E71]"
+                      className="w-full appearance-none bg-transparent pl-9 pr-2.5 py-2 text-sm text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => resultsSearchRef.current?.focus()}
                     aria-label="Search products"
-                    className="inline-flex shrink-0 items-center justify-center rounded-r-xl bg-linear-to-r from-[#fdba74] to-[#f59e0b] px-4 sm:px-5 text-[#0E2A20] transition-all hover:to-[#d97706] active:scale-95 cursor-pointer"
+                    className="inline-flex shrink-0 items-center justify-center rounded-r-xl bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] px-4 sm:px-5 text-[var(--ocean-text)] transition-all hover:to-[var(--ocean-accent-dark)] active:scale-95 cursor-pointer"
                   >
                     <Search size={17} aria-hidden="true" />
                   </button>
@@ -526,7 +598,7 @@ export default function ProductListing({
               <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                 {/* Desktop sort (non-paged listings, e.g. home) */}
                 {!pageHeader && filteredProducts.length > 0 && (
-                  <label className="hidden md:flex shrink-0 items-center gap-2 text-sm text-[#57534e]">
+                  <label className="hidden md:flex shrink-0 items-center gap-2 text-sm text-[var(--ocean-text-secondary)]">
                     Sort by
                     <span className="relative inline-flex items-center">
                       <select
@@ -537,7 +609,7 @@ export default function ProductListing({
                           )
                         }
                         aria-label="Sort results"
-                        className="appearance-none rounded-xl border-0 bg-[#F3EAD4] py-2.5 pl-3 pr-8 text-sm font-medium text-[#0E2A20] outline-none focus:ring-2 focus:ring-[#fdba74]/60 cursor-pointer"
+                        className="appearance-none rounded-xl border-0 bg-[var(--ocean-surface-light)] py-2.5 pl-3 pr-8 text-sm font-medium text-[var(--ocean-text)] outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] cursor-pointer"
                       >
                         <option value="featured">Featured</option>
                         <option value="price_asc">Price: Low to High</option>
@@ -547,7 +619,7 @@ export default function ProductListing({
                       <ChevronDown
                         size={16}
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                       />
                     </span>
                   </label>
@@ -555,7 +627,7 @@ export default function ProductListing({
                 {/* Mobile sort */}
                 {filteredProducts.length > 0 && (
                   <label className="md:hidden flex shrink-0 items-center rounded-full glass-light pl-2 pr-1.5">
-                    <span className="text-xs font-medium text-[#57534e]">Sort</span>
+                    <span className="text-xs font-medium text-[var(--ocean-text-secondary)]">Sort</span>
                     <span className="relative inline-flex items-center">
                       <select
                         value={sortKey}
@@ -565,7 +637,7 @@ export default function ProductListing({
                           )
                         }
                         aria-label="Sort results"
-                        className="rounded-full border-0 bg-transparent py-1.5 pr-5 pl-2 text-xs font-medium text-[#0E2A20] appearance-none outline-none cursor-pointer"
+                        className="rounded-full border-0 bg-transparent py-1.5 pr-5 pl-2 text-xs font-medium text-[var(--ocean-text)] appearance-none outline-none cursor-pointer"
                       >
                         <option value="featured">Featured</option>
                         <option value="price_asc">Low → High</option>
@@ -575,7 +647,7 @@ export default function ProductListing({
                       <ChevronDown
                         size={14}
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                        className="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                       />
                     </span>
                   </label>
@@ -583,15 +655,15 @@ export default function ProductListing({
                 {/* Mobile filter toggle */}
                 <button
                   onClick={openDrawer}
-                  className="lg:hidden inline-flex items-center gap-1 px-3 py-2 rounded-full glass-light text-xs font-medium text-[#0E2A20] hover:text-[#f59e0b] transition-all cursor-pointer"
+                  className="lg:hidden inline-flex items-center gap-1 px-3 py-2 rounded-full glass-light text-xs font-medium text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)] transition-all cursor-pointer"
                 >
                   Categories and Brands
-                  <ChevronDown size={14} aria-hidden="true" className="text-[#0E2A20]" />
+                  <ChevronDown size={14} aria-hidden="true" className="text-[var(--ocean-text)]" />
                 </button>
                 {hasFilters && (
                   <button
                     onClick={clearFilters}
-                    className="px-3 py-2 rounded-full bg-[#fff1f2] text-xs font-medium text-[#be123c] hover:bg-[#ffe4e6] transition-all cursor-pointer flex items-center gap-1"
+                    className="px-3 py-2 rounded-full bg-[var(--ocean-danger)] text-xs font-medium text-[var(--ocean-danger)] hover:bg-[var(--ocean-surface-light)] transition-all cursor-pointer flex items-center gap-1"
                   >
                     <X size={14} aria-hidden="true" /> Clear
                   </button>
@@ -600,8 +672,8 @@ export default function ProductListing({
             </div>
 
             {/* Price filter */}
-            <div className="mb-2 md:mb-8 flex flex-wrap items-center gap-2 sm:gap-3 rounded-xl bg-linear-to-r from-[#0E2A20] to-[#2a5a44] p-2 sm:p-4 shadow-lg shadow-green-900/10">
-              <span className="text-xs sm:text-sm font-bold text-[#fdba74]">
+            <div className="mb-2 md:mb-8 flex flex-wrap items-center gap-2 sm:gap-3 rounded-xl bg-linear-to-r from-[var(--ocean-panel)] to-[var(--ocean-secondary)] p-2 sm:p-4 shadow-lg shadow-green-900/10">
+              <span className="text-xs sm:text-sm font-bold text-[var(--ocean-accent)]">
                 Price (₹)
               </span>
               <div className="flex items-center gap-1.5 sm:gap-2">
@@ -612,9 +684,9 @@ export default function ProductListing({
                   value={priceMin}
                   onChange={(e) => setPriceMin(e.target.value)}
                   aria-label="Min price"
-                  className="w-20 sm:w-28 rounded-xl border border-white/25 bg-white/95 px-1.5 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-[#0E2A20] placeholder:text-[#78716c] focus:ring-2 focus:ring-[#fdba74] focus:outline-none"
+                  className="w-20 sm:w-28 rounded-xl border border-white/25 bg-[color-mix(in_srgb,var(--ocean-surface-light)_95%,transparent)] px-1.5 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-[var(--ocean-text)] placeholder:text-[var(--ocean-text-muted)] focus:ring-2 focus:ring-[var(--ocean-accent)] focus:outline-none"
                 />
-                <span className="text-[#F3E3C5]">–</span>
+                <span className="text-[var(--ocean-on-panel)]">–</span>
                 <input
                   type="number"
                   min="0"
@@ -622,7 +694,7 @@ export default function ProductListing({
                   value={priceMax}
                   onChange={(e) => setPriceMax(e.target.value)}
                   aria-label="Max price"
-                  className="w-20 sm:w-28 rounded-xl border border-white/25 bg-white/95 px-1.5 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-[#0E2A20] placeholder:text-[#85816c] focus:ring-2 focus:ring-[#fdba74] focus:outline-none"
+                  className="w-20 sm:w-28 rounded-xl border border-white/25 bg-[color-mix(in_srgb,var(--ocean-surface-light)_95%,transparent)] px-1.5 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-[var(--ocean-text)] placeholder:text-[var(--ocean-text-muted)] focus:ring-2 focus:ring-[var(--ocean-accent)] focus:outline-none"
                 />
               </div>
               {(priceMin || priceMax) && (
@@ -631,7 +703,7 @@ export default function ProductListing({
                     setPriceMin("");
                     setPriceMax("");
                   }}
-                  className="ml-auto rounded-full px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium text-[#fdba74] hover:bg-white/10 cursor-pointer"
+                  className="ml-auto rounded-full px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium text-[var(--ocean-accent)] hover:bg-[color-mix(in_srgb,var(--ocean-surface-light)_10%,transparent)] cursor-pointer"
                 >
                   Clear
                 </button>
@@ -642,12 +714,12 @@ export default function ProductListing({
             {(activeCategoryName || activeBrandNames.length > 0) && (
               <div className="mb-3 md:mb-6 flex flex-wrap gap-2">
                 {activeCategoryName && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0E2A20] px-3 py-1 text-xs font-medium text-[#F3E3C5]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ocean-panel)] px-3 py-1 text-xs font-medium text-[var(--ocean-on-panel)]">
                     {activeCategoryName}
                     <button
                       onClick={() => setSelectedCategory(null)}
                       aria-label={`Remove ${activeCategoryName} filter`}
-                      className="hover:text-[#fdba74] cursor-pointer"
+                      className="hover:text-[var(--ocean-accent)] cursor-pointer"
                     >
                       ×
                     </button>
@@ -656,7 +728,7 @@ export default function ProductListing({
                 {activeBrandNames.map((name) => (
                   <span
                     key={name}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2a5a44] px-3 py-1 text-xs font-medium text-[#F2E2C4]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ocean-secondary)] px-3 py-1 text-xs font-medium text-[var(--ocean-on-panel)]"
                   >
                     {name}
                     <button
@@ -669,7 +741,7 @@ export default function ProductListing({
                         )
                       }
                       aria-label={`Remove ${name} filter`}
-                      className="hover:text-[#fdba74] cursor-pointer"
+                      className="hover:text-[var(--ocean-accent)] cursor-pointer"
                     >
                       ×
                     </button>
@@ -684,15 +756,15 @@ export default function ProductListing({
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl border border-[#0E2A20]/10 bg-linear-to-b from-[#EAF4ED] to-[#E0EEE5] p-3 sm:p-4"
+                    className="rounded-2xl border border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] bg-linear-to-b from-[var(--ocean-surface-light)] to-[var(--ocean-surface)] p-3 sm:p-4"
                   >
-                    <div className="aspect-square w-full rounded-xl bg-[#DCEBE1] animate-pulse" />
+                    <div className="aspect-square w-full rounded-xl bg-[var(--ocean-surface-light)] animate-pulse" />
                     <div className="mt-4 space-y-2">
-                      <div className="h-4 w-full rounded bg-[#0E2A20]/10 animate-pulse" />
-                      <div className="h-4 w-2/3 rounded bg-[#0E2A20]/10 animate-pulse" />
-                      <div className="h-6 w-1/3 rounded bg-[#f59e0b]/25 animate-pulse" />
+                      <div className="h-4 w-full rounded bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] animate-pulse" />
+                      <div className="h-4 w-2/3 rounded bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] animate-pulse" />
+                      <div className="h-6 w-1/3 rounded bg-[color-mix(in_srgb,var(--ocean-accent-dark)_25%,transparent)] animate-pulse" />
                     </div>
-                    <div className="mt-4 h-10 rounded-xl bg-[#e6be68]/40 animate-pulse" />
+                    <div className="mt-4 h-10 rounded-xl bg-[color-mix(in_srgb,var(--ocean-accent)_40%,transparent)] animate-pulse" />
                   </div>
                 ))}
               </div>
@@ -707,7 +779,7 @@ export default function ProductListing({
                 {/* Pagination */}
                 {totalPages > 1 && (
                   <div className="mt-12 flex flex-col items-center gap-2">
-                    <p className="text-[#57534e] text-sm">
+                    <p className="text-[var(--ocean-text-secondary)] text-sm">
                       Page {safePage} of {totalPages}
                     </p>
                     <div className="flex flex-wrap justify-center items-center gap-2">
@@ -715,7 +787,7 @@ export default function ProductListing({
                         onClick={() => handlePageChange(safePage - 1)}
                         disabled={safePage === 1}
                         aria-label="Previous page"
-                        className="p-2 rounded-xl glass-light text-[#0E2A20] hover:bg-[#0E2A20] hover:text-[#F3E3C5] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
+                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
                       >
                         <ChevronLeft size={18} aria-hidden="true" />
                       </button>
@@ -741,7 +813,7 @@ export default function ProductListing({
                             <span
                               key={`ellipsis-${idx}`}
                               aria-hidden="true"
-                              className="px-2 text-[#78716c]"
+                              className="px-2 text-[var(--ocean-text-muted)]"
                             >
                               ...
                             </span>
@@ -753,8 +825,8 @@ export default function ProductListing({
                               aria-label={`Go to page ${item}`}
                               className={`px-3 py-1.5 rounded-xl cursor-pointer font-medium transition-all duration-300 text-sm ${
                                 safePage === item
-                                  ? "bg-linear-to-r from-[#fdba74] to-[#f59e0b] text-[#0E2A20] shadow-lg"
-                                  : "glass-light hover:bg-green-50 text-[#1c332a]"
+                                  ? "bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-[var(--ocean-text)] shadow-lg"
+                                  : "glass-light hover:bg-green-50 text-[var(--ocean-text)]"
                               }`}
                             >
                               {item}
@@ -766,7 +838,7 @@ export default function ProductListing({
                         onClick={() => handlePageChange(safePage + 1)}
                         disabled={safePage === totalPages}
                         aria-label="Next page"
-                        className="p-2 rounded-xl glass-light text-[#0E2A20] hover:bg-[#0E2A20] hover:text-[#F3E3C5] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
+                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
                       >
                         <ChevronRight size={18} aria-hidden="true" />
                       </button>
@@ -777,12 +849,12 @@ export default function ProductListing({
             ) : (
               <div className="text-center py-20">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full glass-light mb-6">
-                  <Package size={32} className="text-[#a8a29e]" aria-hidden="true" />
+                  <Package size={32} className="text-[var(--ocean-text-muted)]" aria-hidden="true" />
                 </div>
-                <h3 className="text-2xl font-semibold text-[#0E2A20] mb-2">
+                <h3 className="text-2xl font-semibold text-[var(--ocean-text)] mb-2">
                   No products found
                 </h3>
-                <p className="text-[#57534e]">
+                <p className="text-[var(--ocean-text-secondary)]">
                   Try adjusting your search or filter criteria
                 </p>
               </div>
@@ -795,22 +867,22 @@ export default function ProductListing({
       {sidebarOpen && (
         <div className="fixed inset-0 z-[70] lg:hidden">
           <div
-            className="absolute inset-0 bg-[#0A1F16]/40"
+            className="absolute inset-0 bg-[color-mix(in_srgb,var(--ocean-panel-deep)_40%,transparent)]"
             onClick={cancelDrawer}
           />
-          <div className="absolute left-0 top-0 h-full w-[92vw] max-w-xl overflow-y-auto bg-[#F3EAD4] shadow-xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#0E2A20]/10 bg-[#EEDFC0] px-5 py-4">
-              <h3 className="text-lg font-bold text-[#0E2A20]">Filters</h3>
+          <div className="absolute left-0 top-0 h-full w-[92vw] max-w-xl overflow-y-auto bg-[var(--ocean-surface-light)] shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] bg-[var(--ocean-surface)] px-5 py-4">
+              <h3 className="text-lg font-bold text-[var(--ocean-text)]">Filters</h3>
               <div className="flex items-center gap-2">
                 <button
                   onClick={cancelDrawer}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-[#57534e] hover:bg-green-50 cursor-pointer"
+                  className="rounded-full px-4 py-2 text-sm font-medium text-[var(--ocean-text-secondary)] hover:bg-green-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={applyFilters}
-                  className="rounded-full bg-[#0E2A20] px-4 py-2 text-sm font-semibold text-[#F3E3C5] hover:bg-[#2a5a44] cursor-pointer"
+                  className="rounded-full bg-[var(--ocean-panel)] px-4 py-2 text-sm font-semibold text-[var(--ocean-on-panel)] hover:bg-[var(--ocean-secondary)] cursor-pointer"
                 >
                   Apply
                 </button>
@@ -820,7 +892,7 @@ export default function ProductListing({
               <div className="grid grid-cols-2 gap-4">
                 {/* Categories */}
                 <section>
-                  <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#948E71]">
+                  <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--ocean-text-muted)]">
                     Categories
                   </h4>
                   <div className="max-h-80 overflow-y-auto hide-scrollbar">
@@ -830,25 +902,25 @@ export default function ProductListing({
 
                 {/* Brands */}
                 <section>
-                  <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#948E71]">
+                  <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--ocean-text-muted)]">
                     Brands
                   </h4>
                   <div className="brand-scrollbar max-h-80 space-y-1 overflow-y-auto pr-1">
                     {brands.map((b) => (
                       <label
                         key={b._id}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[#57534e] hover:bg-green-50"
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[var(--ocean-text-secondary)] hover:bg-green-50"
                       >
                         <input
                           type="checkbox"
                           checked={pendingBrands.includes(b._id)}
                           onChange={() => togglePendingBrand(b._id)}
-                          className="size-4 accent-[#0E2A20] cursor-pointer"
+                          className="size-4 accent-[var(--ocean-accent)] cursor-pointer"
                         />
                         <span
                           className={
                             pendingBrands.includes(b._id)
-                              ? "font-semibold text-[#0E2A20]"
+                              ? "font-semibold text-[var(--ocean-text)]"
                               : ""
                           }
                         >
@@ -857,7 +929,7 @@ export default function ProductListing({
                       </label>
                     ))}
                     {brands.length === 0 && (
-                      <p className="text-sm text-[#78716c]">
+                      <p className="text-sm text-[var(--ocean-text-muted)]">
                         No brands yet
                       </p>
                     )}
@@ -867,7 +939,7 @@ export default function ProductListing({
               {hasPendingFilters && (
                 <button
                   onClick={clearPendingFilters}
-                  className="mt-4 text-sm font-medium text-[#be123c] hover:underline cursor-pointer"
+                  className="mt-4 text-sm font-medium text-[var(--ocean-danger)] hover:underline cursor-pointer"
                 >
                   Clear all
                 </button>

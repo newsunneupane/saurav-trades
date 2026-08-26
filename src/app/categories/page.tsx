@@ -5,7 +5,7 @@ import { getCategories } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Categories",
   description:
-    "Browse electronics, home appliances and more by category at Saurav Trades.",
+    "Browse everyday household items by category at Saurav Trades — your distribution partner.",
   alternates: { canonical: "/categories" },
 };
 

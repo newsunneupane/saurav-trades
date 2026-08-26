@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Saurav Trades for questions about our electronics and appliances.",
+    "Get in touch with Saurav Trades for distributorship and bulk-order queries.",
   alternates: { canonical: "/contact" },
 };
 

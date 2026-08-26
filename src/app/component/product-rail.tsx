@@ -19,13 +19,13 @@ export default function ProductRail({ title, subtitle, products, viewAllHref }: 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
         <div className="flex items-end justify-between gap-3 mb-5 sm:mb-7">
           <div>
-            <h2 className="text-xl sm:text-3xl font-bold text-[#0E2A20]">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm text-[#57534e]">{subtitle}</p>}
+            <h2 className="text-xl sm:text-3xl font-bold text-[var(--ocean-text)]">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-[var(--ocean-text-secondary)]">{subtitle}</p>}
           </div>
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="shrink-0 text-sm sm:text-base font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+              className="shrink-0 text-sm sm:text-base font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
             >
               View all
             </Link>

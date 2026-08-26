@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/data";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about Saurav Trades — your trusted partner for quality electronics, home appliances and reliable after-sales service.",
+    "Learn about Saurav Trades — your trusted distributor of everyday household goods, supplying shops and sellers.",
   alternates: { canonical: "/about" },
 };
 

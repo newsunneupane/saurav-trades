@@ -16,7 +16,7 @@ export default function Avatar({
   if (!user.picture || failed) {
     return (
       <span
-        className={`w-full h-full rounded-full bg-[#0E2A20] text-[#F3E3C5] font-bold uppercase inline-flex items-center justify-center ${textClassName}`}
+        className={`w-full h-full rounded-full bg-[var(--ocean-panel)] text-[var(--ocean-on-panel)] font-bold uppercase inline-flex items-center justify-center ${textClassName}`}
         aria-hidden="true"
       >
         {user.name.charAt(0)}

@@ -196,7 +196,7 @@ export default function Header({ categories }: Props) {
           key={node._id}
           href={`/category/${node.slug}`}
           onClick={closeCategories}
-          className="block px-4 py-2.5 text-sm text-[#0E2A20] hover:bg-[#EAD9B5] hover:text-[#b45309] transition-colors"
+          className="block px-4 py-2.5 text-sm text-[var(--ocean-text)] hover:bg-[var(--ocean-surface)] hover:text-[var(--ocean-accent-dark)] transition-colors"
         >
           {node.name}
         </Link>
@@ -207,12 +207,12 @@ export default function Header({ categories }: Props) {
         key={node._id}
         type="button"
         onClick={() => drillInto(node)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-semibold text-[#0E2A20] hover:bg-[#EAD9B5] hover:text-[#b45309] transition-colors"
+        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-semibold text-[var(--ocean-text)] hover:bg-[var(--ocean-surface)] hover:text-[var(--ocean-accent-dark)] transition-colors"
       >
         <span>{node.name}</span>
         <IconChevronDown
           size={16}
-          className="rotate-[-90deg] shrink-0 text-[#948E71]"
+          className="rotate-[-90deg] shrink-0 text-[var(--ocean-text-muted)]"
           aria-hidden="true"
         />
       </button>
@@ -228,7 +228,7 @@ export default function Header({ categories }: Props) {
           key={node._id}
           href={`/category/${node.slug}`}
           onClick={() => setMobileMenuOpen(false)}
-          className="block px-4 py-3 rounded-xl text-[#F3E3C5] font-medium hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] transition-all"
+          className="block px-4 py-3 rounded-xl text-[var(--ocean-on-panel)] font-medium hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] transition-all"
         >
           {node.name}
         </Link>
@@ -242,12 +242,12 @@ export default function Header({ categories }: Props) {
           setMobileCatHistory((h) => (mobileCatActive ? [...h, mobileCatActive] : h));
           setMobileCatActive(node);
         }}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-left text-[#F3E3C5] font-medium hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] transition-all"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-left text-[var(--ocean-on-panel)] font-medium hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] transition-all"
       >
         <span>{node.name}</span>
         <IconChevronDown
           size={16}
-          className="rotate-[-90deg] shrink-0 text-[#CDBB91]"
+          className="rotate-[-90deg] shrink-0 text-[var(--ocean-on-panel-muted)]"
           aria-hidden="true"
         />
       </button>
@@ -255,7 +255,7 @@ export default function Header({ categories }: Props) {
   };
 
   const navItemClass =
-    "text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F3E3C5] hover:text-[#fdba74] transition-colors py-1.5 border-b-2 border-transparent hover:border-[#fdba74]";
+    "text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors py-1.5 border-b-2 border-transparent hover:border-[var(--ocean-accent)]";
 
   return (
     <>
@@ -265,7 +265,7 @@ export default function Header({ categories }: Props) {
           scrolled ? "shadow-md shadow-black/25" : ""
         }`}
       >
-        <div className="bg-[#123A2B] border-b border-[#F3EAD4]/10 transition-colors">
+        <div className="bg-[var(--ocean-panel-2)] border-b border-[var(--ocean-panel-border)] transition-colors">
           <div className="mx-auto max-w-7xl px-4 md:px-6 flex flex-col lg:block">
             {/* Row 1 — Logo | Search (desktop) | Actions */}
             <div className="order-2 flex items-center justify-between gap-3 md:gap-5 h-14 md:h-16">
@@ -274,7 +274,7 @@ export default function Header({ categories }: Props) {
                 <Link href="/" aria-label="Saurav Trades home" className="inline-flex items-center">
                   <span className="font-display text-2xl md:text-[1.7rem] font-bold leading-none tracking-tight">
                     <span className="text-white">Saurav</span>
-                    <span className="text-[#fdba74]"> Trades</span>
+                    <span className="text-[var(--ocean-accent)]"> Trades</span>
                   </span>
                 </Link>
               </div>
@@ -294,9 +294,9 @@ export default function Header({ categories }: Props) {
                       aria-haspopup="menu"
                       aria-expanded={accountOpen}
                       aria-label={`Account: ${user.name}`}
-                      className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors"
                     >
-                      <span className="relative inline-block w-8 h-8 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                      <span className="relative inline-block w-8 h-8 rounded-full ring-2 ring-[var(--ocean-accent)] overflow-hidden bg-[var(--ocean-panel)]">
                         <Avatar user={user} textClassName="text-xs" />
                       </span>
                     </button>
@@ -307,16 +307,16 @@ export default function Header({ categories }: Props) {
                         aria-label="Account menu"
                         className="absolute right-0 top-full pt-4 w-64"
                       >
-                        <div className="rounded-2xl bg-[#F3EAD4] shadow-xl border border-[#0E2A20]/10 py-3">
-                          <div className="px-5 pb-3 border-b border-[#0E2A20]/10 flex items-center gap-3">
-                            <span className="relative inline-block w-10 h-10 shrink-0 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                        <div className="rounded-2xl bg-[var(--ocean-surface-light)] shadow-xl border border-[var(--ocean-border)] py-3">
+                          <div className="px-5 pb-3 border-b border-[var(--ocean-border)] flex items-center gap-3">
+                            <span className="relative inline-block w-10 h-10 shrink-0 rounded-full ring-2 ring-[var(--ocean-accent)] overflow-hidden bg-[var(--ocean-panel)]">
                               <Avatar user={user} />
                             </span>
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#0E2A20] truncate">
+                              <p className="text-sm font-bold text-[var(--ocean-text)] truncate">
                                 {user.name}
                               </p>
-                              <p className="text-xs text-[#57534e] truncate mt-0.5">
+                              <p className="text-xs text-[var(--ocean-text-secondary)] truncate mt-0.5">
                                 {user.email}
                               </p>
                             </div>
@@ -325,7 +325,7 @@ export default function Header({ categories }: Props) {
                             <a
                               href="/api/auth/logout?next=/"
                               role="menuitem"
-                              className="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-[#be123c] hover:bg-[#fff1f2] transition-colors"
+                              className="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--ocean-danger)] hover:bg-[var(--ocean-danger)] transition-colors"
                             >
                               Sign out
                             </a>
@@ -338,7 +338,7 @@ export default function Header({ categories }: Props) {
                   <Link
                     href="/login"
                     aria-label="Sign in"
-                    className="inline-flex items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors"
                   >
                     <IconUser size={20} aria-hidden="true" />
                   </Link>
@@ -348,14 +348,14 @@ export default function Header({ categories }: Props) {
                 <Link
                   href="/cart"
                   aria-label={`View cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-                  className="group relative inline-flex flex-col items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                  className="group relative inline-flex flex-col items-center justify-center min-w-11 min-h-11 text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors"
                 >
                   <span className="relative inline-flex">
                     <IconShoppingCartFilled size={22} aria-hidden="true" />
                     {cartCount > 0 && (
                       <span
                         aria-hidden="true"
-                        className="absolute -top-1.5 -left-2 min-w-[18px] h-[18px] px-0.5 rounded-full bg-[#fdba74] text-[#b45309] text-[10px] font-bold leading-[18px] text-center ring-2 ring-[#123A2B]"
+                        className="absolute -top-1.5 -left-2 min-w-[18px] h-[18px] px-0.5 rounded-full bg-[var(--ocean-accent)] text-[var(--ocean-accent-dark)] text-[10px] font-bold leading-[18px] text-center ring-2 ring-[var(--ocean-panel-2)]"
                       >
                         {cartCount > 99 ? "99+" : cartCount}
                       </span>
@@ -376,7 +376,7 @@ export default function Header({ categories }: Props) {
                   }}
                   aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                   aria-expanded={mobileMenuOpen}
-                  className="lg:hidden inline-flex items-center justify-center min-w-11 min-h-11 text-[#F3E3C5] hover:text-[#fdba74] transition-colors"
+                  className="lg:hidden inline-flex items-center justify-center min-w-11 min-h-11 text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors"
                 >
                   {mobileMenuOpen ? (
                     <IconX size={22} aria-hidden="true" />
@@ -410,7 +410,7 @@ export default function Header({ categories }: Props) {
           </div>
 
           {/* Row 3 — Desktop Navigation */}
-          <div className="hidden lg:block border-t border-[#F3EAD4]/10">
+          <div className="hidden lg:block border-t border-[var(--ocean-panel-border)]">
             <div className="mx-auto max-w-7xl px-6">
               <nav className="flex items-center gap-4 lg:gap-6 h-11">
                 {/* Explore toggle */}
@@ -421,7 +421,7 @@ export default function Header({ categories }: Props) {
                   aria-expanded={exploreOpen}
                   aria-controls="explore-overlay"
                   className={`${navItemClass} flex items-center gap-1 cursor-pointer ${
-                    exploreOpen ? "text-[#fdba74] border-[#fdba74]" : ""
+                    exploreOpen ? "text-[var(--ocean-accent)] border-[var(--ocean-accent)]" : ""
                   }`}
                 >
                   Explore
@@ -462,13 +462,13 @@ export default function Header({ categories }: Props) {
 
                   {categoriesOpen && (
                     <div className="absolute left-0 top-full pt-4 w-64 z-10">
-                      <div className="rounded-2xl bg-[#F3EAD4] shadow-xl border border-[#0E2A20]/10 py-2 max-h-[min(72vh,28rem)] overflow-y-auto overflow-x-hidden">
+                      <div className="rounded-2xl bg-[var(--ocean-surface-light)] shadow-xl border border-[var(--ocean-border)] py-2 max-h-[min(72vh,28rem)] overflow-y-auto overflow-x-hidden">
                         {activeCategory && (
-                          <div className="flex items-center gap-1 px-3 pb-1.5 mb-1 border-b border-[#0E2A20]/10">
+                          <div className="flex items-center gap-1 px-3 pb-1.5 mb-1 border-b border-[var(--ocean-border)]">
                             <button
                               type="button"
                               onClick={drillBack}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
                             >
                               <IconChevronDown
                                 size={14}
@@ -477,13 +477,13 @@ export default function Header({ categories }: Props) {
                               />
                               {categoryHistory.length ? "Back" : "All Categories"}
                             </button>
-                            <span className="text-xs text-[#948E71] truncate">
+                            <span className="text-xs text-[var(--ocean-text-muted)] truncate">
                               {activeCategory.name}
                             </span>
                           </div>
                         )}
                         {currentNodes.length === 0 ? (
-                          <p className="px-4 py-3 text-sm text-[#948E71]">
+                          <p className="px-4 py-3 text-sm text-[var(--ocean-text-muted)]">
                             No categories yet
                           </p>
                         ) : (
@@ -503,7 +503,7 @@ export default function Header({ categories }: Props) {
       {mobileMenuOpen && (
         <div
           ref={mobileMenuRef}
-          className="lg:hidden fixed inset-x-0 bottom-0 bg-[#123A2B] border-b border-[#F3EAD4]/10 shadow-lg overflow-y-auto z-40"
+          className="lg:hidden fixed inset-x-0 bottom-0 bg-[var(--ocean-panel-2)] border-b border-[var(--ocean-panel-border)] shadow-lg overflow-y-auto z-40"
           style={{ top: headerHeight ? `${headerHeight}px` : undefined }}
         >
             <nav className="p-4 space-y-1">
@@ -512,7 +512,7 @@ export default function Header({ categories }: Props) {
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#F3E3C5] hover:bg-[#F3E3C5]/10 hover:text-[#fdba74] rounded-xl transition-all"
+                  className="block px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-on-panel)] hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] rounded-xl transition-all"
                 >
                   {link.label}
                 </Link>
@@ -522,14 +522,14 @@ export default function Header({ categories }: Props) {
                   setMobileMenuOpen(false);
                   setExploreOpen(true);
                 }}
-                className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#fdba74] bg-[#F3E3C5]/5 rounded-xl transition-all"
+                className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)] bg-[color-mix(in_srgb,var(--ocean-panel)_5%,transparent)] rounded-xl transition-all"
               >
                 Explore
                 <IconCompass size={18} aria-hidden="true" />
               </button>
-              <div className="mt-2 rounded-2xl bg-[#0E2A20]/70 p-2">
+              <div className="mt-2 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-panel)_70%,transparent)] p-2">
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#fdba74]">
+                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)]">
                     Categories
                   </span>
                   {mobileCatActive && (
@@ -539,7 +539,7 @@ export default function Header({ categories }: Props) {
                         setMobileCatActive(mobileCatHistory[mobileCatHistory.length - 1] ?? null);
                         setMobileCatHistory((h) => h.slice(0, -1));
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#CDBB91] hover:text-[#F3E3C5] transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ocean-on-panel-muted)] hover:text-[var(--ocean-on-panel)] transition-colors"
                     >
                       <IconChevronDown size={14} className="rotate-90" aria-hidden="true" />
                       Back
@@ -555,20 +555,20 @@ export default function Header({ categories }: Props) {
 
               <div className="pt-3 space-y-2">
                 {user ? (
-                  <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#F3E3C5]/10">
-                    <span className="relative inline-block w-9 h-9 shrink-0 rounded-full ring-2 ring-[#fdba74]/50 overflow-hidden bg-[#0E2A20]">
+                  <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
+                    <span className="relative inline-block w-9 h-9 shrink-0 rounded-full ring-2 ring-[var(--ocean-accent)] overflow-hidden bg-[var(--ocean-panel)]">
                       <Avatar user={user} textClassName="text-sm" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#F3E3C5] truncate">{user.name}</p>
-                      <p className="text-xs text-[#CDBB91] truncate">{user.email}</p>
+                      <p className="text-sm font-bold text-[var(--ocean-on-panel)] truncate">{user.name}</p>
+                      <p className="text-xs text-[var(--ocean-on-panel-muted)] truncate">{user.email}</p>
                     </div>
                   </div>
                 ) : (
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#F3E3C5]/10 text-[#F3E3C5] font-semibold hover:bg-[#F3E3C5]/20 transition-all"
+                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] text-[var(--ocean-on-panel)] font-semibold hover:bg-[color-mix(in_srgb,var(--ocean-panel)_20%,transparent)] transition-all"
                   >
                     <IconUser size={20} aria-hidden="true" />
                     Sign In
@@ -577,7 +577,7 @@ export default function Header({ categories }: Props) {
                 <Link
                   href="/cart"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#d97706] text-[#0E2A20] hover:bg-[#fdba74] transition-all"
+                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[var(--ocean-accent-dark)] text-[var(--ocean-text)] hover:bg-[var(--ocean-accent)] transition-all"
                 >
                   <IconShoppingCartFilled size={20} aria-hidden="true" />
                   Cart ({cartCount})
@@ -586,7 +586,7 @@ export default function Header({ categories }: Props) {
                   <a
                     href="/api/auth/logout?next=/"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#be123c]/15 text-[#fecaca] border border-[#be123c]/30 hover:bg-[#be123c]/25 transition-all"
+                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-danger)_15%,transparent)] text-[var(--ocean-danger)] border border-[color-mix(in_srgb,var(--ocean-danger)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--ocean-danger)_25%,transparent)] transition-all"
                   >
                     <IconLogout size={20} aria-hidden="true" />
                     Sign out
@@ -607,11 +607,11 @@ export default function Header({ categories }: Props) {
           className="fixed inset-0 z-[70]"
         >
           <div
-            className="explore-backdrop absolute inset-0 bg-[#0A1F16]/60 backdrop-blur-md"
+            className="explore-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--ocean-panel-deep)_60%,transparent)] backdrop-blur-md"
             onClick={closeExplore}
           />
           <div className="relative flex items-start justify-center w-full h-full p-3 sm:p-5 md:p-8 lg:p-12">
-            <div ref={explorePanelRef} className="explore-panel w-full max-w-5xl max-h-full overflow-y-auto bg-[#EEDFC0] rounded-3xl shadow-2xl shadow-black/40 border border-[#F3EAD4]/40 outline-none">
+            <div ref={explorePanelRef} className="explore-panel w-full max-w-5xl max-h-full overflow-y-auto bg-[var(--ocean-surface)] rounded-3xl shadow-2xl shadow-black/40 border border-[var(--ocean-panel-border)] outline-none">
               <ExploreOverlay categories={categories} onClose={closeExplore} />
             </div>
           </div>

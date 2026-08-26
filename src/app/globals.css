@@ -26,6 +26,20 @@
   --ocean-border: rgba(14, 42, 32, 0.18);
   --ocean-glow: rgba(253, 186, 116, 0.2);
 
+  /* Panel (dark-green brand surfaces: header bar, footer, trust badges, descriptions) */
+  --ocean-panel: #0E2A20;
+  --ocean-panel-2: #123A2B;
+  --ocean-panel-deep: #0A1F16;
+  --ocean-on-panel: #F3E3C5;
+  --ocean-on-panel-muted: #E3D0AA;
+  --ocean-panel-border: rgba(243, 234, 212, 0.12);
+
+  /* Semantic status */
+  --ocean-success: #16a34a;
+  --ocean-success-text: #16a34a;
+  --ocean-danger: #be123c;
+  --ocean-danger-soft: #be123c;
+
   /* Gradients */
   --ocean-gradient: linear-gradient(135deg, #F2E2C6 0%, #F0DFC2 50%, #F3EAD4 100%);
   --ocean-gradient-card: linear-gradient(135deg, rgba(248, 240, 220, 0.95) 0%, rgba(238, 226, 200, 0.9) 100%);

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ProductListing from "@/app/component/product";
+import Breadcrumbs from "@/app/component/layout/breadcrumbs";
 import { getBrands, getCategories, getProducts } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -20,16 +22,21 @@ export default async function ProductsPage() {
 
   return (
     <div className="pt-24 md:pt-28">
-      <ProductListing
-        initialProducts={products}
-        initialCategories={categories}
-        initialBrands={brands}
-        pageHeader
-        title="All Products"
-        subtitle={`${products.length} ${
-          products.length === 1 ? "product" : "products"
-        } available`}
-      />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-2">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} />
+      </div>
+      <Suspense>
+        <ProductListing
+          initialProducts={products}
+          initialCategories={categories}
+          initialBrands={brands}
+          pageHeader
+          title="All Products"
+          subtitle={`${products.length} ${
+            products.length === 1 ? "product" : "products"
+          } available`}
+        />
+      </Suspense>
     </div>
   );
 }

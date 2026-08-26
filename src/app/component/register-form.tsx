@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 
 const inputClass =
-  "w-full pl-11 pr-4 py-3 rounded-xl border border-[#0E2A20]/15 bg-[#F3EAD4] focus:outline-none focus:ring-2 focus:ring-[#fdba74]/60 text-[#1c332a] placeholder:text-[#948E71]";
+  "w-full pl-11 pr-4 py-3 rounded-xl border border-[color-mix(in_srgb,var(--ocean-panel)_15%,transparent)] bg-[var(--ocean-surface-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] text-[var(--ocean-text)] placeholder:text-[var(--ocean-text-muted)]";
 
 interface Props {
   next: string;
@@ -134,15 +134,15 @@ export default function RegisterForm({ next }: Props) {
       <div className="ocean-blob ocean-blob-2" />
 
       <div className="w-full max-w-md relative z-10">
-        <div className="bg-[#F3EAD4]/90 backdrop-blur rounded-3xl shadow-xl border border-[#0E2A20]/10 p-8 sm:p-10">
+        <div className="bg-[color-mix(in_srgb,var(--ocean-surface-light)_90%,transparent)] backdrop-blur rounded-3xl shadow-xl border border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] p-8 sm:p-10">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-linear-to-br from-[#0E2A20] to-[#2a5a44] flex items-center justify-center">
-              <IconShieldCheck size={32} className="text-[#fde0c3]" aria-hidden="true" />
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-linear-to-br from-[var(--ocean-panel)] to-[var(--ocean-secondary)] flex items-center justify-center">
+              <IconShieldCheck size={32} className="text-[var(--ocean-on-panel-muted)]" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-bold text-[#0E2A20]">
+            <h1 className="text-3xl font-bold text-[var(--ocean-text)]">
               {step === 1 ? "Create your account" : "Verify your email"}
             </h1>
-            <p className="mt-2 text-[#57534e] text-sm">
+            <p className="mt-2 text-[var(--ocean-text-secondary)] text-sm">
               {step === 1
                 ? "Register with your email to get started."
                 : `We sent a 6-digit code to ${email || "your email"} to confirm your address."`}
@@ -152,14 +152,14 @@ export default function RegisterForm({ next }: Props) {
           {formError && (
             <div
               role="alert"
-              className="mb-6 rounded-xl bg-[#fff1f2] border border-[#be123c]/20 px-4 py-3 text-sm text-[#be123c] flex items-start gap-2"
+              className="mb-6 rounded-xl bg-[var(--ocean-danger)] border border-[color-mix(in_srgb,var(--ocean-danger)_20%,transparent)] px-4 py-3 text-sm text-[var(--ocean-danger)] flex items-start gap-2"
             >
               <IconAlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
               <span>{formError}</span>
             </div>
           )}
           {notice && (
-            <div className="mb-6 rounded-xl bg-[#ecfdf5] border border-[#16a34a]/30 px-4 py-3 text-sm text-[#166534]">
+            <div className="mb-6 rounded-xl bg-[var(--ocean-success)] border border-[color-mix(in_srgb,var(--ocean-success)_30%,transparent)] px-4 py-3 text-sm text-[var(--ocean-success)]">
               {notice}
             </div>
           )}
@@ -167,14 +167,14 @@ export default function RegisterForm({ next }: Props) {
           {step === 1 ? (
             <form onSubmit={handleSubmitDetails} className="space-y-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="name" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Full name
                 </label>
                 <div className="relative">
                   <IconUser
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="name"
@@ -191,14 +191,14 @@ export default function RegisterForm({ next }: Props) {
               </div>
 
               <div>
-                <label htmlFor="businessName" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="businessName" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Business name
                 </label>
                 <div className="relative">
                   <IconBuilding
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="businessName"
@@ -215,14 +215,14 @@ export default function RegisterForm({ next }: Props) {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="email" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Email address
                 </label>
                 <div className="relative">
                   <IconMail
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="email"
@@ -239,14 +239,14 @@ export default function RegisterForm({ next }: Props) {
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="password" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Password
                 </label>
                 <div className="relative">
                   <IconLock
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="password"
@@ -263,7 +263,7 @@ export default function RegisterForm({ next }: Props) {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#948E71] hover:text-[#0E2A20] p-1 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)] hover:text-[var(--ocean-text)] p-1 cursor-pointer"
                   >
                     {showPassword ? (
                       <IconEyeOff size={18} aria-hidden="true" />
@@ -275,14 +275,14 @@ export default function RegisterForm({ next }: Props) {
               </div>
 
               <div>
-                <label htmlFor="confirm" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="confirm" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Confirm password
                 </label>
                 <div className="relative">
                   <IconLock
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="confirm"
@@ -301,7 +301,7 @@ export default function RegisterForm({ next }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center rounded-2xl px-6 py-3.5 font-semibold text-[#0E2A20] bg-linear-to-r from-[#fdba74] to-[#f59e0b] shadow-lg shadow-orange-900/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 min-h-12 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center rounded-2xl px-6 py-3.5 font-semibold text-[var(--ocean-text)] bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] shadow-lg shadow-orange-900/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 min-h-12 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Creating account..." : "Create Account"}
               </button>
@@ -309,14 +309,14 @@ export default function RegisterForm({ next }: Props) {
           ) : (
             <form onSubmit={handleVerify} className="space-y-4">
               <div>
-                <label htmlFor="code" className="block text-sm font-medium text-[#0E2A20] mb-1.5">
+                <label htmlFor="code" className="block text-sm font-medium text-[var(--ocean-text)] mb-1.5">
                   Verification code
                 </label>
                 <div className="relative">
                   <IconMailCheck
                     size={18}
                     aria-hidden="true"
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#948E71]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ocean-text-muted)]"
                   />
                   <input
                     id="code"
@@ -337,7 +337,7 @@ export default function RegisterForm({ next }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center rounded-2xl px-6 py-3.5 font-semibold text-[#0E2A20] bg-linear-to-r from-[#fdba74] to-[#f59e0b] shadow-lg shadow-orange-900/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 min-h-12 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center rounded-2xl px-6 py-3.5 font-semibold text-[var(--ocean-text)] bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] shadow-lg shadow-orange-900/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 min-h-12 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Verifying..." : "Verify Email"}
               </button>
@@ -350,7 +350,7 @@ export default function RegisterForm({ next }: Props) {
                     setFormError("");
                     setNotice("");
                   }}
-                  className="inline-flex items-center gap-1.5 text-sm text-[#57534e] hover:text-[#0E2A20] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] transition-colors"
                 >
                   <IconArrowLeft size={16} aria-hidden="true" />
                   Change email
@@ -359,7 +359,7 @@ export default function RegisterForm({ next }: Props) {
                   type="button"
                   onClick={handleResend}
                   disabled={resending}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#fdba74] hover:text-[#f59e0b] transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ocean-accent)] hover:text-[var(--ocean-accent-dark)] transition-colors disabled:opacity-60"
                 >
                   <IconRefresh size={16} aria-hidden="true" />
                   {resending ? "Sending..." : "Resend code"}
@@ -369,9 +369,9 @@ export default function RegisterForm({ next }: Props) {
           )}
 
           {step === 1 && (
-            <p className="mt-6 text-center text-sm text-[#57534e]">
+            <p className="mt-6 text-center text-sm text-[var(--ocean-text-secondary)]">
               Already have an account?{" "}
-              <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[#fdba74] hover:text-[#f59e0b]">
+              <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[var(--ocean-accent)] hover:text-[var(--ocean-accent-dark)]">
                 Sign in
               </Link>
             </p>
@@ -381,7 +381,7 @@ export default function RegisterForm({ next }: Props) {
         <div className="mt-6 text-center">
           <Link
             href={next.startsWith("/") ? next : "/"}
-            className="inline-flex items-center gap-1.5 text-sm text-[#57534e] hover:text-[#0E2A20] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] transition-colors"
           >
             <IconArrowLeft size={16} aria-hidden="true" />
             Back to store

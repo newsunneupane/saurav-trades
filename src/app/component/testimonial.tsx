@@ -21,14 +21,14 @@ const testimonials = [
     role: "Engineer",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Anil",
     rating: 5,
-    text: "Best electronics shop in town! They have a wide range of products and their repair service is top-notch. Very satisfied with their work.",
+    text: "Best distributor in town! They supply a wide range of daily household items and their service is top-notch. Very satisfied with my experience.",
   },
   {
     name: "Priya Gurung",
     role: "Student",
     image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Priya",
     rating: 4,
-    text: "Great experience buying my water purifier from here. The team explained everything clearly and installation was smooth.",
+    text: "Great experience shopping for my home essentials here. The team explained everything clearly and delivery was smooth.",
   },
   {
     name: "Mohan Rai",
@@ -48,7 +48,7 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section id="testimonial" className="py-12 sm:py-16 relative overflow-hidden bg-linear-to-b from-[#F3EAD4] to-[#F0DFC2]">
+    <section id="testimonial" className="py-12 sm:py-16 relative overflow-hidden bg-linear-to-b from-[var(--ocean-surface-light)] to-[var(--ocean-surface-light)]">
       {/* Background Blobs */}
       <div className="ocean-blob ocean-blob-1" />
       <div className="ocean-blob ocean-blob-2" />
@@ -56,10 +56,10 @@ export default function Testimonials() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#0E2A20]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--ocean-text)]">
             Customer Reviews
           </h2>
-          <p className="mt-4 text-lg text-[#57534e]">
+          <p className="mt-4 text-lg text-[var(--ocean-text-secondary)]">
             See what our happy customers have to say
           </p>
         </div>
@@ -70,13 +70,13 @@ export default function Testimonials() {
             {testimonials.map((testimonial, idx) => (
               <div
                 key={idx}
-                className="bg-[#123A2B] rounded-2xl sm:rounded-3xl p-5 sm:p-6 hover:shadow-2xl hover:shadow-green-900/20 transition-all duration-300 active:scale-95 touch-manipulation shrink-0"
+                className="bg-[var(--ocean-panel-2)] rounded-2xl sm:rounded-3xl p-5 sm:p-6 hover:shadow-2xl hover:shadow-green-900/20 transition-all duration-300 active:scale-95 touch-manipulation shrink-0"
                 style={{ width: "280px" }}
               >
                 {/* Quote Icon */}
                 <div className="mb-4">
-                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F3E3C5]/10">
-                    <Quote size={16} className="text-[#fb923c]" aria-hidden="true" />
+                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
+                    <Quote size={16} className="text-[var(--ocean-accent)]" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -89,20 +89,20 @@ export default function Testimonials() {
                       aria-hidden="true"
                       className={
                         i < testimonial.rating
-                          ? "fill-[#fbbf24] text-[#fbbf24]"
-                          : "text-[#F3E3C5]/20"
+                          ? "fill-[var(--ocean-accent)] text-[var(--ocean-accent)]"
+                          : "text-[color-mix(in_srgb,var(--ocean-on-panel)_20%,transparent)]"
                       }
                     />
                   ))}
                 </div>
 
                 {/* Testimonial Text */}
-                <p className="text-[#F2E2C4] text-sm leading-relaxed mb-4">
+                <p className="text-[var(--ocean-on-panel)] text-sm leading-relaxed mb-4">
                   &ldquo;{testimonial.text}&rdquo;
                 </p>
 
                 {/* User Info */}
-                <div className="flex items-center gap-3 pt-4 border-t border-[#F3E3C5]/10">
+                <div className="flex items-center gap-3 pt-4 border-t border-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
                   <Image
                     src={testimonial.image}
                     alt={testimonial.name}
@@ -110,13 +110,13 @@ export default function Testimonials() {
                     height={40}
                     loading="lazy"
                     unoptimized
-                    className="w-10 h-10 rounded-full bg-[#F3E3C5]/10 shrink-0"
+                    className="w-10 h-10 rounded-full bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] shrink-0"
                   />
                   <div>
-                    <h4 className="font-semibold text-[#F3E3C5] text-sm">
+                    <h4 className="font-semibold text-[var(--ocean-on-panel)] text-sm">
                       {testimonial.name}
                     </h4>
-                    <p className="text-xs text-[#D2C096]">{testimonial.role}</p>
+                    <p className="text-xs text-[var(--ocean-on-panel-muted)]">{testimonial.role}</p>
                   </div>
                 </div>
               </div>

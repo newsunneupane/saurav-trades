@@ -5,6 +5,9 @@ import {
   IconArrowRight,
   IconArrowUpRight,
   IconShoppingBag,
+  IconTruck,
+  IconShieldCheck,
+  IconHeadphones,
 } from "@tabler/icons-react";
 import type { BrandDTO, HeroSlide } from "@/lib/types";
 import { Marquee } from "@/components/ui/marquee";
@@ -37,24 +40,55 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
-          
-          <div className="  flex flex-wrap items-center justify-center gap-3">
+          <span className="inline-flex items-center gap-2 rounded-full glass-light px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ocean-text-secondary)] ring-1 ring-[var(--ocean-border)]">
+            <span className="size-2 rounded-full bg-[var(--ocean-accent)]" aria-hidden="true" />
+            Trusted distributor of daily-need goods
+          </span>
+
+          <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] text-[var(--ocean-primary)] sm:text-5xl md:text-6xl">
+            Everyday essentials,{" "}
+            <span className="text-[var(--ocean-accent-dark)]">supplied</span> with care
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-xl text-base text-[var(--ocean-text-secondary)] sm:text-lg">
+            Saurav Trades is a distributor of everyday household items —
+            supplying shops and sellers with quality products and reliable
+            delivery.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-[#fdba74] to-[#f59e0b] px-6 py-3 text-sm font-semibold text-[#0E2A20] shadow-lg shadow-orange-900/20 transition-all duration-300 hover:shadow-xl active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] px-6 py-3 text-sm font-semibold text-[var(--ocean-primary)] shadow-lg shadow-orange-900/20 transition-all duration-300 hover:shadow-xl active:scale-95"
             >
               <IconShoppingBag size={18} aria-hidden="true" />
-              Browse Products
+              Browse Catalog
               <IconArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link
               href="/categories"
-              className="inline-flex items-center gap-2 rounded-full glass-light px-6 py-3 text-sm font-semibold text-[#0E2A20] ring-1 ring-[#0E2A20]/15 transition-all duration-300 hover:shadow-xl hover:text-[#b45309] active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full glass-light px-6 py-3 text-sm font-semibold text-[var(--ocean-primary)] ring-1 ring-[var(--ocean-border)] transition-all duration-300 hover:shadow-xl hover:text-[var(--ocean-accent-dark)] active:scale-95"
             >
               View Categories
               <IconArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
+
+          <ul className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {[
+              { icon: IconTruck, label: "Reliable delivery" },
+              { icon: IconShieldCheck, label: "Quality assured" },
+              { icon: IconHeadphones, label: "Dedicated support" },
+            ].map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="inline-flex items-center gap-2 rounded-full glass-light px-4 py-2 text-sm font-medium text-[var(--ocean-text)] ring-1 ring-[var(--ocean-border)]"
+              >
+                <Icon size={18} className="text-[var(--ocean-accent-dark)]" aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Panels */}
@@ -62,12 +96,12 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
           {/* Categories panel */}
           <section aria-label="Shop by category">
             <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
+              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ocean-text-secondary)]">
                 Top Categories
               </h2>
               <Link
                 href="/categories"
-                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
               >
                 View all <IconArrowRight size={15} aria-hidden="true" />
               </Link>
@@ -82,7 +116,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                   <Link
                     key={slide._id}
                     href={`/category/${slide.slug}`}
-                    className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[#0E2A20]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[#fdba74]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
+                    className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)]"
                   >
                     {slide.image ? (
                       <>
@@ -95,12 +129,12 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                           className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
                         <div
-                          className="absolute inset-0 bg-linear-to-t from-[#0A1F16]/85 via-[#0A1F16]/25 to-transparent"
+                          className="absolute inset-0 bg-linear-to-t from-[color-mix(in_srgb,var(--ocean-panel-deep)_85%,transparent)] via-[color-mix(in_srgb,var(--ocean-panel-deep)_25%,transparent)] to-transparent"
                           aria-hidden="true"
                         />
                       </>
                     ) : (
-                      <div className="absolute inset-0 bg-linear-to-br from-[#123A2B] to-[#0A1F16]">
+                      <div className="absolute inset-0 bg-linear-to-br from-[var(--ocean-panel-2)] to-[var(--ocean-panel-deep)]">
                         <div
                           className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(253,186,116,0.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(134,239,172,0.16),transparent_50%)]"
                           aria-hidden="true"
@@ -108,23 +142,23 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                         <IconFolder
                           size={64}
                           aria-hidden="true"
-                          className="absolute right-4 -bottom-3 text-[#F3E3C5]/20"
+                          className="absolute right-4 -bottom-3 text-[color-mix(in_srgb,var(--ocean-on-panel)_20%,transparent)]"
                         />
                       </div>
                     )}
 
                     <span
-                      className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#123A2B]/80 text-[#fdba74] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-2)_80%,transparent)] text-[var(--ocean-accent)] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                       aria-hidden="true"
                     >
                       <IconArrowUpRight size={16} />
                     </span>
 
                     <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                      <h3 className="text-base sm:text-xl font-bold text-[#F3E3C5] drop-shadow-sm">
+                      <h3 className="text-base sm:text-xl font-bold text-[var(--ocean-on-panel)] drop-shadow-sm">
                         {slide.name}
                       </h3>
-                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0A1F16]/60 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#fdba74] ring-1 ring-white/20">
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-deep)_60%,transparent)] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--ocean-accent)] ring-1 ring-white/20">
                         {formatCount(slide.count ?? 0)}
                       </span>
                     </div>
@@ -138,12 +172,12 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
           {brands.length > 0 && (
             <section aria-label="Trusted brands">
               <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#57534e]">
+                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ocean-text-secondary)]">
                   Top Brands
                 </h2>
                 <Link
                   href="/search"
-                  className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#b45309] hover:text-[#0E2A20] transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
                 >
                   View all <IconArrowRight size={15} aria-hidden="true" />
                 </Link>
@@ -158,7 +192,7 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                     <Link
                       key={b._id}
                       href={`/search?brand=${encodeURIComponent(b.slug)}`}
-                      className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[#F3EAD4]/90 px-3 py-4 sm:py-5 text-center ring-1 ring-[#0E2A20]/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#fdba74]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba74]"
+                      className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-surface-light)_90%,transparent)] px-3 py-4 sm:py-5 text-center ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[color-mix(in_srgb,var(--ocean-accent)_70%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)]"
                     >
                       {b.logo ? (
                         <div className="relative h-12 w-full max-w-[7rem]">
@@ -173,14 +207,14 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
                         </div>
                       ) : (
                         <span
-                          className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#fdba74] to-[#f59e0b] text-xl font-bold text-[#0E2A20] shadow-md shadow-orange-900/20"
+                          className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-xl font-bold text-[var(--ocean-text)] shadow-md shadow-orange-900/20"
                           aria-hidden="true"
                         >
                           {b.name.charAt(0).toUpperCase()}
                         </span>
                       )}
-                      <span className="mt-1 text-sm font-semibold text-[#1c332a]">{b.name}</span>
-                      <span className="text-xs text-[#78716c]">
+                      <span className="mt-1 text-sm font-semibold text-[var(--ocean-text)]">{b.name}</span>
+                      <span className="text-xs text-[var(--ocean-text-muted)]">
                         {b.productCount ?? 0} products
                       </span>
                     </Link>

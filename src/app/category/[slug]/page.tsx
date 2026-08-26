@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import CategoryPage from "@/app/component/category-page";
 import { getBrands, getCategories, getProducts } from "@/lib/data";
@@ -41,12 +42,14 @@ export default async function CategoryPageRoute({ params }: Props) {
 
   return (
     <div className="pt-24 md:pt-28">
-      <CategoryPage
-        slug={slug}
-        products={products}
-        categories={categories}
-        brands={brands}
-      />
+      <Suspense>
+        <CategoryPage
+          slug={slug}
+          products={products}
+          categories={categories}
+          brands={brands}
+        />
+      </Suspense>
     </div>
   );
 }

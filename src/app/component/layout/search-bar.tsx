@@ -42,8 +42,8 @@ function Highlighted({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <span className="text-[#0E2A20]">{text.slice(idx, idx + q.length)}</span>
-      <strong className="font-bold text-[#0E2A20]">{text.slice(idx + q.length)}</strong>
+      <span className="text-[var(--ocean-text)]">{text.slice(idx, idx + q.length)}</span>
+      <strong className="font-bold text-[var(--ocean-text)]">{text.slice(idx + q.length)}</strong>
     </>
   );
 }
@@ -193,13 +193,13 @@ export default function SearchBar({
     }
   };
 
-  const rootClasses = `relative flex items-stretch rounded-xl bg-white ring-1 ring-[#0E2A20]/25 focus-within:ring-2 focus-within:ring-[#f59e0b] transition-shadow ${className}`;
+  const rootClasses = `relative flex items-stretch rounded-xl bg-[var(--ocean-surface-light)] ring-1 ring-[var(--ocean-border)] focus-within:ring-2 focus-within:ring-[var(--ocean-accent-dark)] transition-shadow ${className}`;
 
   return (
     <>
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-[#0A1F16]/25"
+          className="fixed inset-0 z-30 bg-[color-mix(in_srgb,var(--ocean-panel-deep)_25%,transparent)]"
           aria-hidden="true"
           onClick={close}
         />
@@ -214,7 +214,7 @@ export default function SearchBar({
             aria-haspopup="listbox"
             aria-expanded={scopeOpen}
             aria-label={activeScope ? `Search in ${activeScope.name}` : "Search all categories"}
-            className="flex h-full items-center gap-1.5 rounded-l-xl border-r border-[#0E2A20]/15 bg-[#F3EAD4] px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-[#0E2A20] hover:bg-[#EAD9B5] transition-colors cursor-pointer"
+            className="flex h-full items-center gap-1.5 rounded-l-xl border-r border-[var(--ocean-border)] bg-[var(--ocean-surface-light)] px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-[var(--ocean-text)] hover:bg-[var(--ocean-surface)] transition-colors cursor-pointer"
           >
             <span className="max-w-24 sm:max-w-32 truncate">
               {activeScope ? activeScope.name : "All"}
@@ -230,7 +230,7 @@ export default function SearchBar({
             <div
               role="listbox"
               aria-label="Search category"
-              className="absolute left-0 top-full z-40 mt-1 w-56 max-h-80 overflow-y-auto overflow-x-hidden rounded-lg bg-white py-1 shadow-2xl ring-1 ring-[#0E2A20]/10"
+              className="absolute left-0 top-full z-40 mt-1 w-56 max-h-80 overflow-y-auto overflow-x-hidden rounded-lg bg-[var(--ocean-surface-light)] py-1 shadow-2xl ring-1 ring-[var(--ocean-border)]"
             >
               <button
                 type="button"
@@ -240,8 +240,8 @@ export default function SearchBar({
                   setScopeId("");
                   setScopeOpen(false);
                 }}
-                className={`block w-full px-3 py-2 text-left text-sm cursor-pointer hover:bg-[#F3EAD4] ${
-                  scopeId === "" ? "font-semibold text-[#0E2A20]" : "text-[#57534e]"
+                className={`block w-full px-3 py-2 text-left text-sm cursor-pointer hover:bg-[var(--ocean-surface-light)] ${
+                  scopeId === "" ? "font-semibold text-[var(--ocean-text)]" : "text-[var(--ocean-text-secondary)]"
                 }`}
               >
                 All
@@ -256,10 +256,10 @@ export default function SearchBar({
                     setScopeId(c._id);
                     setScopeOpen(false);
                   }}
-                  className={`block w-full px-3 py-2 text-left text-sm transition-colors hover:bg-[#F3EAD4] cursor-pointer ${
+                  className={`block w-full px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--ocean-surface-light)] cursor-pointer ${
                     scopeId === c._id
-                      ? "font-semibold text-[#0E2A20]"
-                      : "text-[#57534e]"
+                      ? "font-semibold text-[var(--ocean-text)]"
+                      : "text-[var(--ocean-text-secondary)]"
                   }`}
                 >
                   {c.name}
@@ -282,7 +282,7 @@ export default function SearchBar({
             <IconSearch
               size={16}
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 text-[#948E71]"
+              className="pointer-events-none absolute left-3 text-[var(--ocean-text-muted)]"
             />
             <input
               type="search"
@@ -306,13 +306,13 @@ export default function SearchBar({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full appearance-none bg-transparent pl-9 pr-2 py-2.5 text-sm text-[#0E2A20] outline-none placeholder:text-[#948E71]"
+              className="w-full appearance-none bg-transparent pl-9 pr-2 py-2.5 text-sm text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
             />
           </div>
           <button
             type="submit"
             aria-label="Search"
-            className="inline-flex shrink-0 items-center justify-center rounded-r-xl bg-linear-to-r from-[#fdba74] to-[#f59e0b] px-3.5 sm:px-5 text-[#0E2A20] transition-colors hover:to-[#d97706] active:scale-95 cursor-pointer"
+            className="inline-flex shrink-0 items-center justify-center rounded-r-xl bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] px-3.5 sm:px-5 text-[var(--ocean-text)] transition-colors hover:to-[var(--ocean-accent-dark)] active:scale-95 cursor-pointer"
           >
             <IconSearch size={18} aria-hidden="true" />
           </button>
@@ -323,7 +323,7 @@ export default function SearchBar({
           <div
             id="search-suggestions"
             role="listbox"
-            className="absolute left-0 right-0 top-full z-40 mt-1 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-[#0E2A20]/10"
+            className="absolute left-0 right-0 top-full z-40 mt-1 overflow-hidden rounded-xl bg-[var(--ocean-surface-light)] shadow-2xl ring-1 ring-[var(--ocean-border)]"
           >
             {items.map((item, i) => (
               <button
@@ -335,27 +335,27 @@ export default function SearchBar({
                 onMouseEnter={() => setActive(i)}
                 onClick={() => selectItem(item)}
                 className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors cursor-pointer ${
-                  active === i ? "bg-[#F3EAD4]" : "bg-white"
+                  active === i ? "bg-[var(--ocean-surface-light)]" : "bg-[var(--ocean-surface-light)]"
                 }`}
               >
                 {item.kind === "category" ? (
                   <>
-                    <IconSearch size={15} className="shrink-0 text-[#b45309]" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate text-[#57534e]">
+                    <IconSearch size={15} className="shrink-0 text-[var(--ocean-accent-dark)]" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate text-[var(--ocean-text-secondary)]">
                       {data && (
-                        <span className="font-semibold text-[#0E2A20]">
+                        <span className="font-semibold text-[var(--ocean-text)]">
                           {data.query.trim()}
                         </span>
                       )}{" "}
-                      <span className="text-[#948E71]">in</span>{" "}
-                      <strong className="font-bold text-[#b45309]">{item.name}</strong>
+                      <span className="text-[var(--ocean-text-muted)]">in</span>{" "}
+                      <strong className="font-bold text-[var(--ocean-accent-dark)]">{item.name}</strong>
                     </span>
                   </>
                 ) : (
                   <>
                     <IconSearch
                       size={15}
-                      className={`shrink-0 ${item.kind === "all" ? "text-[#0E2A20]" : "text-[#948E71]"}`}
+                      className={`shrink-0 ${item.kind === "all" ? "text-[var(--ocean-text)]" : "text-[var(--ocean-text-muted)]"}`}
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 truncate">
@@ -364,7 +364,7 @@ export default function SearchBar({
                   </>
                 )}
                 {item.kind === "all" && (
-                  <span className="shrink-0 text-xs text-[#b45309]">all results</span>
+                  <span className="shrink-0 text-xs text-[var(--ocean-accent-dark)]">all results</span>
                 )}
               </button>
             ))}
