@@ -7,7 +7,6 @@ import Contact from "./component/contact";
 import {
   getBrands,
   getCategories,
-  getHeroBrands,
   getHeroCategories,
   getProducts,
   getSettings,
@@ -20,28 +19,18 @@ function HeroSkeleton() {
     <section className="relative overflow-hidden pt-32 sm:pt-36 md:pt-40 pb-24 md:pb-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
         <div className="mx-auto h-12 w-64 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel-2)_20%,transparent)] animate-pulse" />
-        <div className="space-y-10">
-          <div className="space-y-3">
-            <div className="h-4 w-32 rounded bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse" />
-            <div className="flex gap-4 overflow-hidden">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-44 w-56 sm:w-72 shrink-0 rounded-3xl bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse"
-                />
-              ))}
-            </div>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="h-3 w-28 rounded bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse" />
+            <div className="h-7 w-48 rounded bg-[color-mix(in_srgb,var(--ocean-panel-2)_12%,transparent)] animate-pulse" />
           </div>
-          <div className="space-y-3">
-            <div className="h-4 w-32 rounded bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse" />
-            <div className="flex gap-4 overflow-hidden">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-24 w-40 sm:w-48 shrink-0 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse"
-                />
-              ))}
-            </div>
+          <div className="-mx-4 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:px-0 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-[5/4] w-[72vw] max-w-[17rem] shrink-0 rounded-3xl bg-[color-mix(in_srgb,var(--ocean-panel-2)_10%,transparent)] animate-pulse sm:aspect-[4/3] sm:w-auto sm:max-w-none"
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -103,11 +92,8 @@ function CatalogSkeleton() {
 }
 
 async function HeroAsync() {
-  const [heroCategories, heroBrands] = await Promise.all([
-    getHeroCategories(),
-    getHeroBrands(),
-  ]);
-  return <HeroSection heroCategories={heroCategories} heroBrands={heroBrands} />;
+  const heroCategories = await getHeroCategories();
+  return <HeroSection heroCategories={heroCategories} />;
 }
 
 async function RecommendedAsync() {
@@ -144,11 +130,11 @@ export default function Home() {
       <Suspense fallback={<HeroSkeleton />}>
         <HeroAsync />
       </Suspense>
-      <Suspense fallback={<RailSkeleton />}>
-        <RecommendedAsync />
-      </Suspense>
       <Suspense fallback={<CatalogSkeleton />}>
         <CatalogAsync />
+      </Suspense>
+      <Suspense fallback={<RailSkeleton />}>
+        <RecommendedAsync />
       </Suspense>
       <Suspense fallback={null}>
         <Testimonials />

@@ -253,7 +253,6 @@ export const getSettings = unstable_cache(
 );
 
 const HERO_SLOT_LIMIT = 8;
-const HERO_BRAND_LIMIT = 8;
 
 interface HeroSlotConfig {
   categoryId: string;
@@ -373,64 +372,5 @@ export const getHeroCategories = unstable_cache(
     }));
   },
   ["hero-categories"],
-  { revalidate: REVALIDATE }
-);
-
-export const getHeroBrands = unstable_cache(
-  async (): Promise<BrandDTO[]> => {
-    await connectDB();
-    const [brands, counts, setting] = await Promise.all([
-      Brand.find().sort({ name: 1 }).lean(),
-      Product.aggregate([
-        { $match: { active: true } },
-        { $group: { _id: "$brandId", count: { $sum: 1 } } },
-      ]),
-      Setting.findOne({ key: "hero_brands" }).lean(),
-    ]);
-
-    const countMap = new Map<string, number>(
-      counts.map((c) => [String(c._id), c.count])
-    );
-
-    const toBrand = (b: (typeof brands)[number]) => ({
-      _id: String(b._id),
-      name: b.name,
-      slug: b.slug,
-      logo: b.logo,
-      productCount: countMap.get(String(b._id)) ?? 0,
-    });
-
-    let configuredIds: string[] = [];
-    if (setting?.value) {
-      try {
-        const parsed = JSON.parse(setting.value);
-        if (Array.isArray(parsed)) {
-          configuredIds = parsed
-            .map((s) => (s && typeof s.brandId === "string" ? s.brandId : ""))
-            .filter(Boolean)
-            .slice(0, HERO_BRAND_LIMIT);
-        }
-      } catch {
-        configuredIds = [];
-      }
-    }
-
-    const byId = new Map<string, (typeof brands)[number]>();
-    brands.forEach((b) => byId.set(String(b._id), b));
-
-    if (configuredIds.length > 0) {
-      return configuredIds
-        .map((id) => byId.get(id))
-        .filter((b): b is (typeof brands)[number] => Boolean(b))
-        .map(toBrand);
-    }
-
-    return brands
-      .filter((b) => (countMap.get(String(b._id)) ?? 0) > 0)
-      .sort((a, b) => (countMap.get(String(b._id)) ?? 0) - (countMap.get(String(a._id)) ?? 0))
-      .slice(0, HERO_BRAND_LIMIT)
-      .map(toBrand);
-  },
-  ["hero-brands"],
   { revalidate: REVALIDATE }
 );

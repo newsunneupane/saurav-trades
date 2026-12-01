@@ -406,63 +406,6 @@ body::before {
   }
 }
 
-/* Soft fade at the left/right edges of the hero marquees (blends with the
-   cream gradient background instead of painting a flat overlay) */
-.marquee-fade {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 48px,
-    black calc(100% - 48px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 48px,
-    black calc(100% - 48px),
-    transparent 100%
-  );
-}
-
-@media (min-width: 640px) {
-  .marquee-fade {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black 80px,
-      black calc(100% - 80px),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black 80px,
-      black calc(100% - 80px),
-      transparent 100%
-    );
-  }
-}
-
-@media (min-width: 1024px) {
-  .marquee-fade {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black 120px,
-      black calc(100% - 120px),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black 120px,
-      black calc(100% - 120px),
-      transparent 100%
-    );
-  }
-}
-
 .shimmer {
   position: relative;
   overflow: hidden;
@@ -504,6 +447,22 @@ body::before {
   animation: explore-pop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Full-screen mobile menu */
+@keyframes mobile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-menu-panel {
+  animation: mobile-menu-in 0.2s ease-out;
+}
+
 /* Floating back-to-top button */
 .back-to-top {
   animation: back-to-top-pop-in 0.3s ease-out;
@@ -520,6 +479,21 @@ body::before {
   }
 }
 
+/* Keep the hero rich but static on phones — continuous blob/glow motion and
+   large blurred layers are the most expensive thing to paint on mobile. */
+@media (max-width: 767px) {
+  .hero-shell .ocean-blob,
+  .hero-shell .hero-glow {
+    animation: none;
+  }
+  .hero-shell .ocean-blob-3,
+  .hero-shell .ocean-blob-4,
+  .hero-shell .hero-corner-2,
+  .hero-shell .hero-texture {
+    display: none;
+  }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .ocean-blob,
@@ -527,10 +501,9 @@ body::before {
   .shimmer::before,
   .explore-backdrop,
   .explore-panel,
+  .mobile-menu-panel,
   .back-to-top,
-  .hero-glow,
-  .animate-marquee,
-  .animate-marquee-vertical {
+  .hero-glow {
     animation: none;
   }
   html {
@@ -543,25 +516,4 @@ html.is-scrolling *,
 html.is-scrolling *::before,
 html.is-scrolling *::after {
   animation-play-state: paused !important;
-}
-
-@theme inline {
-  --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
-  @keyframes marquee {
-  from {
-    transform: translateX(0);
-    }
-  to {
-    transform: translateX(calc(-100% - var(--gap)));
-    }
-  }
-  @keyframes marquee-vertical {
-  from {
-    transform: translateY(0);
-    }
-  to {
-    transform: translateY(calc(-100% - var(--gap)));
-    }
-  }
 }

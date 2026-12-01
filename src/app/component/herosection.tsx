@@ -8,25 +8,23 @@ import {
   IconTruck,
   IconShieldCheck,
   IconHeadphones,
+  IconLayoutGrid,
 } from "@tabler/icons-react";
-import type { BrandDTO, HeroSlide } from "@/lib/types";
-import { Marquee } from "@/components/ui/marquee";
+import type { HeroSlide } from "@/lib/types";
 
 interface Props {
   heroCategories?: HeroSlide[];
-  heroBrands?: BrandDTO[];
 }
 
 const formatCount = (n: number) => `${n} product${n === 1 ? "" : "s"}`;
 
-export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
+export default function Hero({ heroCategories = [] }: Props) {
   const categories = heroCategories.slice(0, 8);
-  const brands = heroBrands.slice(0, 8);
 
-  if (categories.length === 0 && brands.length === 0) return null;
+  if (categories.length === 0) return null;
 
   return (
-    <section className="relative isolate overflow-hidden pt-32 sm:pt-36 md:pt-40 pb-24 md:pb-28">
+    <section className="hero-shell relative isolate overflow-hidden pt-32 sm:pt-36 md:pt-40 pb-24 md:pb-28">
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-texture" aria-hidden="true" />
       <div className="ocean-blob ocean-blob-1 opacity-30" aria-hidden="true" />
@@ -91,138 +89,99 @@ export default function Hero({ heroCategories = [], heroBrands = [] }: Props) {
           </ul>
         </div>
 
-        {/* Panels */}
-        <div className="mt-5 sm:mt-7 space-y-10 sm:space-y-14">
-          {/* Categories panel */}
+        {/* Categories */}
+        <div className="mt-10 sm:mt-12">
           <section aria-label="Shop by category">
-            <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-              <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ocean-text-secondary)]">
-                Top Categories
-              </h2>
+            <div className="flex items-end justify-between gap-3 mb-4 sm:mb-5">
+              <div>
+                <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ocean-text-secondary)] sm:text-xs">
+                  <span className="size-1.5 rounded-full bg-[var(--ocean-accent)]" aria-hidden="true" />
+                  Top Categories
+                </span>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-[var(--ocean-primary)] sm:text-2xl">
+                  Shop by category
+                </h2>
+              </div>
               <Link
                 href="/categories"
-                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
+                className="inline-flex shrink-0 items-center gap-1 pb-1 text-sm font-semibold text-[var(--ocean-accent-dark)] transition-colors hover:text-[var(--ocean-text)]"
               >
                 View all <IconArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="marquee-fade relative">
-              <Marquee
-                pauseOnHover
-                className="[--duration:45s] [--gap:0px] p-0"
-              >
-                {categories.map((slide, index) => (
-                  <Link
-                    key={slide._id}
-                    href={`/category/${slide.slug}`}
-                    className="group relative block aspect-[4/3] w-56 sm:w-72 shrink-0 mr-3 sm:mr-5 overflow-hidden rounded-3xl shadow-md ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-[color-mix(in_srgb,var(--ocean-accent)_60%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)]"
-                  >
-                    {slide.image ? (
-                      <>
-                        <Image
-                          src={slide.image}
-                          alt={`${slide.name} category`}
-                          fill
-                          priority={index === 0}
-                          sizes="(max-width: 640px) 224px, 288px"
-                          className="object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                        <div
-                          className="absolute inset-0 bg-linear-to-t from-[color-mix(in_srgb,var(--ocean-panel-deep)_85%,transparent)] via-[color-mix(in_srgb,var(--ocean-panel-deep)_25%,transparent)] to-transparent"
-                          aria-hidden="true"
-                        />
-                      </>
-                    ) : (
-                      <div className="absolute inset-0 bg-linear-to-br from-[var(--ocean-panel-2)] to-[var(--ocean-panel-deep)]">
-                        <div
-                          className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(253,186,116,0.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(134,239,172,0.16),transparent_50%)]"
-                          aria-hidden="true"
-                        />
-                        <IconFolder
-                          size={64}
-                          aria-hidden="true"
-                          className="absolute right-4 -bottom-3 text-[color-mix(in_srgb,var(--ocean-on-panel)_20%,transparent)]"
-                        />
-                      </div>
-                    )}
-
-                    <span
-                      className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-2)_80%,transparent)] text-[var(--ocean-accent)] ring-1 ring-white/25 transition-all duration-300 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                      aria-hidden="true"
-                    >
-                      <IconArrowUpRight size={16} />
-                    </span>
-
-                    <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                      <h3 className="text-base sm:text-xl font-bold text-[var(--ocean-on-panel)] drop-shadow-sm">
-                        {slide.name}
-                      </h3>
-                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-deep)_60%,transparent)] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--ocean-accent)] ring-1 ring-white/20">
-                        {formatCount(slide.count ?? 0)}
-                      </span>
+            <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+              {categories.map((slide, index) => (
+                <Link
+                  key={slide._id}
+                  href={`/category/${slide.slug}`}
+                  className="group relative isolate aspect-[5/4] w-[72vw] max-w-[17rem] shrink-0 snap-start overflow-hidden rounded-3xl shadow-md ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_12%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-2 hover:ring-[color-mix(in_srgb,var(--ocean-accent)_70%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)] sm:aspect-[4/3] sm:w-auto sm:max-w-none"
+                >
+                  {slide.image ? (
+                    <Image
+                      src={slide.image}
+                      alt={`${slide.name} category`}
+                      fill
+                      priority={index === 0}
+                      sizes="(max-width: 639px) 72vw, (max-width: 767px) 45vw, (max-width: 1023px) 30vw, 22vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-linear-to-br from-[var(--ocean-panel-2)] to-[var(--ocean-panel-deep)]">
+                      <div
+                        className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(253,186,116,0.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(134,239,172,0.16),transparent_50%)]"
+                        aria-hidden="true"
+                      />
+                      <IconFolder
+                        size={64}
+                        aria-hidden="true"
+                        className="absolute -bottom-3 right-4 text-[color-mix(in_srgb,var(--ocean-on-panel)_18%,transparent)]"
+                      />
                     </div>
-                  </Link>
-                ))}
-              </Marquee>
+                  )}
+
+                  <div
+                    className="absolute inset-0 bg-linear-to-t from-[color-mix(in_srgb,var(--ocean-panel-deep)_92%,transparent)] via-[color-mix(in_srgb,var(--ocean-panel-deep)_30%,transparent)] to-transparent"
+                    aria-hidden="true"
+                  />
+
+                  <span
+                    className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-2)_80%,transparent)] text-[var(--ocean-accent)] ring-1 ring-white/25 transition-all duration-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+                    aria-hidden="true"
+                  >
+                    <IconArrowUpRight size={16} />
+                  </span>
+
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+                    <h3 className="truncate text-base font-bold leading-tight text-[var(--ocean-on-panel)] drop-shadow-sm sm:text-lg">
+                      {slide.name}
+                    </h3>
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-deep)_65%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ocean-accent)] ring-1 ring-white/20 sm:text-xs">
+                      {formatCount(slide.count ?? 0)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+
+              <Link
+                href="/categories"
+                className="group flex w-[44vw] max-w-[13rem] shrink-0 snap-start flex-col items-center justify-center gap-2.5 rounded-3xl border border-dashed border-[color-mix(in_srgb,var(--ocean-primary)_25%,transparent)] bg-[color-mix(in_srgb,var(--ocean-surface-light)_70%,transparent)] p-4 text-center transition-colors hover:border-[var(--ocean-accent-dark)] hover:bg-[color-mix(in_srgb,var(--ocean-surface-light)_90%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)] sm:hidden"
+              >
+                <span
+                  className="grid size-11 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ocean-panel-2)_12%,transparent)] text-[var(--ocean-accent-dark)] ring-1 ring-[color-mix(in_srgb,var(--ocean-panel-2)_15%,transparent)]"
+                  aria-hidden="true"
+                >
+                  <IconLayoutGrid size={20} />
+                </span>
+                <span className="text-sm font-bold text-[var(--ocean-primary)]">
+                  View all categories
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ocean-accent-dark)]">
+                  See everything <IconArrowRight size={13} aria-hidden="true" />
+                </span>
+              </Link>
             </div>
           </section>
-
-          {/* Brands panel */}
-          {brands.length > 0 && (
-            <section aria-label="Trusted brands">
-              <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ocean-text-secondary)]">
-                  Top Brands
-                </h2>
-                <Link
-                  href="/search"
-                  className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[var(--ocean-accent-dark)] hover:text-[var(--ocean-text)] transition-colors"
-                >
-                  View all <IconArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="marquee-fade relative">
-                <Marquee
-                  pauseOnHover
-                  className="[--duration:45s] [--gap:0px] p-0"
-                >
-                  {brands.map((b, index) => (
-                    <Link
-                      key={b._id}
-                      href={`/search?brand=${encodeURIComponent(b.slug)}`}
-                      className="group flex w-40 sm:w-48 shrink-0 mr-3 sm:mr-5 flex-col items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-surface-light)_90%,transparent)] px-3 py-4 sm:py-5 text-center ring-1 ring-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[color-mix(in_srgb,var(--ocean-accent)_70%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)]"
-                    >
-                      {b.logo ? (
-                        <div className="relative h-12 w-full max-w-[7rem]">
-                          <Image
-                            src={b.logo}
-                            alt={`${b.name} logo`}
-                            fill
-                            priority={index === 0}
-                            sizes="112px"
-                            className="object-contain"
-                          />
-                        </div>
-                      ) : (
-                        <span
-                          className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-xl font-bold text-[var(--ocean-text)] shadow-md shadow-orange-900/20"
-                          aria-hidden="true"
-                        >
-                          {b.name.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <span className="mt-1 text-sm font-semibold text-[var(--ocean-text)]">{b.name}</span>
-                      <span className="text-xs text-[var(--ocean-text-muted)]">
-                        {b.productCount ?? 0} products
-                      </span>
-                    </Link>
-                  ))}
-                </Marquee>
-              </div>
-            </section>
-          )}
         </div>
       </div>
 

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass, IconLogout } from "@tabler/icons-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "../cartContext";
 import { buildCategoryTree, type CategoryNode } from "@/lib/utils";
 import type { CategoryDTO } from "@/lib/types";
@@ -10,6 +11,7 @@ import type { SessionUser } from "@/lib/auth";
 import ExploreOverlay from "../explore-overlay";
 import SearchBar from "./search-bar";
 import Avatar from "./avatar";
+import { useBodyScrollLock, useFocusTrap } from "./use-focus-trap";
 
 const navLinks = [
   { label: "Products", href: "/products" },
@@ -34,45 +36,54 @@ export default function Header({ categories }: Props) {
   const [mobileCatActive, setMobileCatActive] = useState<CategoryNode | null>(null);
   const [mobileCatHistory, setMobileCatHistory] = useState<CategoryNode[]>([]);
   const { cartCount } = useCart();
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
+  const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
-  const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const explorePanelRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const [lastPathname, setLastPathname] = useState(pathname);
 
-  const measureHeader = useCallback(() => {
-    if (headerRef.current) setHeaderHeight(headerRef.current.offsetHeight);
-  }, []);
-
-  useEffect(() => {
-    const element = headerRef.current;
-    if (!element) return;
-    measureHeader();
-    const observer = new ResizeObserver(measureHeader);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [measureHeader]);
+  // Close overlays after navigating (including browser back/forward). Adjusting
+  // state during render is the recommended alternative to a setState effect.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setMobileMenuOpen(false);
+    setExploreOpen(false);
+  }
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const id = requestAnimationFrame(measureHeader);
     if (mobileMenuRef.current) mobileMenuRef.current.scrollTop = 0;
-    return () => cancelAnimationFrame(id);
-  }, [mobileMenuOpen, measureHeader]);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
+      // Keep the header behind the full-screen menu from re-laying out while
+      // the overlay is open.
+      if (mobileMenuOpen) return;
       const y = window.scrollY;
       setScrolled(y > 10);
       setMobileSearchHidden(y > 48);
     };
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileMenuOpen]);
+
+  // Safety net for resizing up to desktop while the menu is open.
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
   }, []);
+
+  useBodyScrollLock(mobileMenuOpen || exploreOpen);
+  useFocusTrap(mobileMenuOpen, mobileMenuRef);
+  useFocusTrap(exploreOpen, explorePanelRef);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,42 +137,6 @@ export default function Header({ categories }: Props) {
   };
 
   const tree = buildCategoryTree(categories);
-
-  // Lock body scroll + focus management while explore overlay is open
-  useEffect(() => {
-    if (!exploreOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const panel = explorePanelRef.current;
-    if (panel) panel.focus();
-
-    const button = exploreButtonRef.current;
-
-    const onTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !panel) return;
-      const focusables = panel.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onTab);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onTab);
-      button?.focus();
-    };
-  }, [exploreOpen]);
 
   const closeCategories = () => {
     setCategoriesOpen(false);
@@ -260,7 +235,6 @@ export default function Header({ categories }: Props) {
   return (
     <>
       <header
-        ref={headerRef}
         className={`fixed top-0 left-0 w-full z-50 ${
           scrolled ? "shadow-md shadow-black/25" : ""
         }`}
@@ -272,7 +246,7 @@ export default function Header({ categories }: Props) {
               {/* Logo */}
               <div className="shrink-0">
                 <Link href="/" aria-label="Saurav Trades home" className="inline-flex items-center">
-                  <span className="font-display text-2xl md:text-[1.7rem] font-bold leading-none tracking-tight">
+                  <span className="font-display text-xl min-[380px]:text-2xl md:text-[1.7rem] font-bold leading-none tracking-tight">
                     <span className="text-white">Saurav</span>
                     <span className="text-[var(--ocean-accent)]"> Trades</span>
                   </span>
@@ -376,6 +350,7 @@ export default function Header({ categories }: Props) {
                   }}
                   aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                   aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-menu"
                   className="lg:hidden inline-flex items-center justify-center min-w-11 min-h-11 text-[var(--ocean-on-panel)] hover:text-[var(--ocean-accent)] transition-colors"
                 >
                   {mobileMenuOpen ? (
@@ -415,7 +390,6 @@ export default function Header({ categories }: Props) {
               <nav className="flex items-center gap-4 lg:gap-6 h-11">
                 {/* Explore toggle */}
                 <button
-                  ref={exploreButtonRef}
                   onClick={() => setExploreOpen((prev) => !prev)}
                   aria-haspopup="dialog"
                   aria-expanded={exploreOpen}
@@ -503,97 +477,126 @@ export default function Header({ categories }: Props) {
       {mobileMenuOpen && (
         <div
           ref={mobileMenuRef}
-          className="lg:hidden fixed inset-x-0 bottom-0 bg-[var(--ocean-panel-2)] border-b border-[var(--ocean-panel-border)] shadow-lg overflow-y-auto z-40"
-          style={{ top: headerHeight ? `${headerHeight}px` : undefined }}
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          tabIndex={-1}
+          className="mobile-menu-panel lg:hidden fixed inset-x-0 top-0 z-[60] h-screen overflow-y-auto overscroll-contain bg-[var(--ocean-panel-2)] outline-none"
+          style={{
+            height: "100dvh",
+            paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+          }}
         >
-            <nav className="p-4 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-on-panel)] hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] rounded-xl transition-all"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setExploreOpen(true);
-                }}
-                className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)] bg-[color-mix(in_srgb,var(--ocean-panel)_5%,transparent)] rounded-xl transition-all"
+          <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-[var(--ocean-panel-border)] bg-[var(--ocean-panel-2)] px-4 pt-[env(safe-area-inset-top)]">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Saurav Trades home"
+              className="inline-flex items-center"
+            >
+              <span className="font-display text-xl font-bold leading-none tracking-tight">
+                <span className="text-white">Saurav</span>
+                <span className="text-[var(--ocean-accent)]"> Trades</span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--ocean-on-panel)] transition-colors hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-accent)]"
+            >
+              <IconX size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <nav className="p-4 space-y-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-on-panel)] hover:bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] hover:text-[var(--ocean-accent)] rounded-xl transition-all"
               >
-                Explore
-                <IconCompass size={18} aria-hidden="true" />
-              </button>
-              <div className="mt-2 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-panel)_70%,transparent)] p-2">
-                <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)]">
-                    Categories
-                  </span>
-                  {mobileCatActive && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileCatActive(mobileCatHistory[mobileCatHistory.length - 1] ?? null);
-                        setMobileCatHistory((h) => h.slice(0, -1));
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ocean-on-panel-muted)] hover:text-[var(--ocean-on-panel)] transition-colors"
-                    >
-                      <IconChevronDown size={14} className="rotate-90" aria-hidden="true" />
-                      Back
-                    </button>
-                  )}
-                </div>
-                <div className="pl-2">
-                  {(mobileCatActive ? mobileCatActive.children : tree).map((node) =>
-                    renderMobileCategory(node)
-                  )}
-                </div>
+                {link.label}
+              </Link>
+            ))}
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setExploreOpen(true);
+              }}
+              className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)] bg-[color-mix(in_srgb,var(--ocean-panel)_5%,transparent)] rounded-xl transition-all"
+            >
+              Explore
+              <IconCompass size={18} aria-hidden="true" />
+            </button>
+            <div className="mt-2 rounded-2xl bg-[color-mix(in_srgb,var(--ocean-panel)_70%,transparent)] p-2">
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ocean-accent)]">
+                  Categories
+                </span>
+                {mobileCatActive && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileCatActive(mobileCatHistory[mobileCatHistory.length - 1] ?? null);
+                      setMobileCatHistory((h) => h.slice(0, -1));
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ocean-on-panel-muted)] hover:text-[var(--ocean-on-panel)] transition-colors"
+                  >
+                    <IconChevronDown size={14} className="rotate-90" aria-hidden="true" />
+                    Back
+                  </button>
+                )}
               </div>
+              <div className="pl-2">
+                {(mobileCatActive ? mobileCatActive.children : tree).map((node) =>
+                  renderMobileCategory(node)
+                )}
+              </div>
+            </div>
 
-              <div className="pt-3 space-y-2">
-                {user ? (
-                  <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
-                    <span className="relative inline-block w-9 h-9 shrink-0 rounded-full ring-2 ring-[var(--ocean-accent)] overflow-hidden bg-[var(--ocean-panel)]">
-                      <Avatar user={user} textClassName="text-sm" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[var(--ocean-on-panel)] truncate">{user.name}</p>
-                      <p className="text-xs text-[var(--ocean-on-panel-muted)] truncate">{user.email}</p>
-                    </div>
+            <div className="pt-3 space-y-2">
+              {user ? (
+                <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)]">
+                  <span className="relative inline-block w-9 h-9 shrink-0 rounded-full ring-2 ring-[var(--ocean-accent)] overflow-hidden bg-[var(--ocean-panel)]">
+                    <Avatar user={user} textClassName="text-sm" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--ocean-on-panel)] truncate">{user.name}</p>
+                    <p className="text-xs text-[var(--ocean-on-panel-muted)] truncate">{user.email}</p>
                   </div>
-                ) : (
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] text-[var(--ocean-on-panel)] font-semibold hover:bg-[color-mix(in_srgb,var(--ocean-panel)_20%,transparent)] transition-all"
-                  >
-                    <IconUser size={20} aria-hidden="true" />
-                    Sign In
-                  </Link>
-                )}
+                </div>
+              ) : (
                 <Link
-                  href="/cart"
+                  href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[var(--ocean-accent-dark)] text-[var(--ocean-text)] hover:bg-[var(--ocean-accent)] transition-all"
+                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-panel)_10%,transparent)] text-[var(--ocean-on-panel)] font-semibold hover:bg-[color-mix(in_srgb,var(--ocean-panel)_20%,transparent)] transition-all"
                 >
-                  <IconShoppingCartFilled size={20} aria-hidden="true" />
-                  Cart ({cartCount})
+                  <IconUser size={20} aria-hidden="true" />
+                  Sign In
                 </Link>
-                {user && (
-                  <a
-                    href="/api/auth/logout?next=/"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-danger)_15%,transparent)] text-[var(--ocean-danger)] border border-[color-mix(in_srgb,var(--ocean-danger)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--ocean-danger)_25%,transparent)] transition-all"
-                  >
-                    <IconLogout size={20} aria-hidden="true" />
-                    Sign out
-                  </a>
-                )}
-              </div>
-            </nav>
+              )}
+              <Link
+                href="/cart"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[var(--ocean-accent-dark)] text-[var(--ocean-text)] hover:bg-[var(--ocean-accent)] transition-all"
+              >
+                <IconShoppingCartFilled size={20} aria-hidden="true" />
+                Cart ({cartCount})
+              </Link>
+              {user && (
+                <a
+                  href="/api/auth/logout?next=/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[color-mix(in_srgb,var(--ocean-danger)_15%,transparent)] text-[var(--ocean-danger)] border border-[color-mix(in_srgb,var(--ocean-danger)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--ocean-danger)_25%,transparent)] transition-all"
+                >
+                  <IconLogout size={20} aria-hidden="true" />
+                  Sign out
+                </a>
+              )}
+            </div>
+          </nav>
           </div>
         )}
 
@@ -611,7 +614,7 @@ export default function Header({ categories }: Props) {
             onClick={closeExplore}
           />
           <div className="relative flex items-start justify-center w-full h-full p-3 sm:p-5 md:p-8 lg:p-12">
-            <div ref={explorePanelRef} className="explore-panel w-full max-w-5xl max-h-full overflow-y-auto bg-[var(--ocean-surface)] rounded-3xl shadow-2xl shadow-black/40 border border-[var(--ocean-panel-border)] outline-none">
+            <div ref={explorePanelRef} tabIndex={-1} className="explore-panel w-full max-w-5xl max-h-full overflow-y-auto bg-[var(--ocean-surface)] rounded-3xl shadow-2xl shadow-black/40 border border-[var(--ocean-panel-border)] outline-none">
               <ExploreOverlay categories={categories} onClose={closeExplore} />
             </div>
           </div>
