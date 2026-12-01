@@ -60,17 +60,39 @@ export default function Header({ categories }: Props) {
   }, [mobileMenuOpen]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Keep the header behind the full-screen menu from re-laying out while
-      // the overlay is open.
+    let raf = 0;
+    let lastY = window.scrollY;
+
+    const update = () => {
+      raf = 0;
       if (mobileMenuOpen) return;
       const y = window.scrollY;
+      const delta = y - lastY;
+      lastY = y;
+
       setScrolled(y > 10);
-      setMobileSearchHidden(y > 48);
+
+      // Hysteresis prevents flicker around the threshold on mobile.
+      if (y < 32) {
+        setMobileSearchHidden(false);
+      } else if (delta > 6 && y > 64) {
+        setMobileSearchHidden(true);
+      } else if (delta < -6) {
+        setMobileSearchHidden(false);
+      }
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, [mobileMenuOpen]);
 
   // Safety net for resizing up to desktop while the menu is open.
@@ -366,7 +388,7 @@ export default function Header({ categories }: Props) {
 
             {/* Row 2 — Mobile Search (smoothly collapses away when scrolled) */}
             <div
-              className={`order-1 lg:hidden grid transition-all duration-300 ease-out ${
+              className={`order-1 lg:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                 !mobileSearchHidden
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0 pointer-events-none"
