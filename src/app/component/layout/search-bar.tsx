@@ -306,7 +306,7 @@ export default function SearchBar({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full appearance-none bg-transparent pl-9 pr-2 py-2.5 text-sm text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
+              className="w-full appearance-none bg-transparent pl-9 pr-2 py-2.5 text-base text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
             />
           </div>
           <button

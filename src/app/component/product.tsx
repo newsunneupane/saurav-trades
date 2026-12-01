@@ -598,7 +598,7 @@ export default function ProductListing({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       aria-label="Search products"
-                      className="w-full appearance-none bg-transparent pl-9 pr-2.5 py-2 text-sm text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
+                      className="w-full appearance-none bg-transparent pl-9 pr-2.5 py-2 text-base text-[var(--ocean-text)] outline-none placeholder:text-[var(--ocean-text-muted)]"
                     />
                   </div>
                   <button
