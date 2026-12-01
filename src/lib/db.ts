@@ -19,7 +19,17 @@ global.mongooseStorefront = cached;
 export async function connectDB(): Promise<typeof mongoose> {
   if (cached.conn) return cached.conn;
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, { dbName: DB_NAME });
+    cached.promise = mongoose
+      .connect(MONGODB_URI, {
+        dbName: DB_NAME,
+        serverSelectionTimeoutMS: 10_000,
+      })
+      .catch((error) => {
+        // Never cache a rejected promise: the next request should retry
+        // instead of instantly failing until the serverless instance dies.
+        cached.promise = null;
+        throw error;
+      });
   }
   cached.conn = await cached.promise;
   return cached.conn;
