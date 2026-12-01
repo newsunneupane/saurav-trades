@@ -176,6 +176,10 @@ const OrderSchema = new Schema<IOrder>(
   { timestamps: true }
 );
 
+// Shared with the admin panel, which sorts by createdAt and filters by status.
+OrderSchema.index({ createdAt: -1 });
+OrderSchema.index({ status: 1, createdAt: -1 });
+
 const SettingSchema = new Schema<ISetting>(
   {
     key: { type: String, required: true, unique: true, index: true },
