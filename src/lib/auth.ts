@@ -6,9 +6,31 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "saurav_session";
 const STATE_COOKIE = "saurav_oauth_state";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dev-secret-change-me-in-production"
-);
+// Secrets that used to be baked in as fallbacks. Sessions signed with these
+// are forgeable by anyone who has read this repository.
+const KNOWN_PLACEHOLDERS = new Set([
+  "dev-secret-change-me-in-production",
+  "change-this-to-a-long-random-string",
+]);
+
+function jwtSecret(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error(
+      "JWT_SECRET is not set. Add a long random value to the environment before signing in."
+    );
+  }
+
+  if (KNOWN_PLACEHOLDERS.has(secret) || secret.length < 32) {
+    console.error(
+      "SECURITY: JWT_SECRET is a known placeholder or shorter than 32 characters. " +
+        "Customer sessions can be forged until it is replaced with a long random value."
+    );
+  }
+
+  return new TextEncoder().encode(secret);
+}
 
 export interface SessionUser {
   name: string;
@@ -103,12 +125,12 @@ export async function createSessionToken(user: SessionUser): Promise<string> {
     .setSubject(user.email)
     .setIssuedAt()
     .setExpirationTime("30d")
-    .sign(JWT_SECRET);
+    .sign(jwtSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, jwtSecret());
     if (!payload.sub || !payload.email) return null;
     const email = payload.email as string;
     return {

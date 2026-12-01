@@ -69,6 +69,8 @@ export interface IOrder extends Document {
   items: IOrderItem[];
   total: number;
   status: "pending" | "confirmed" | "delivered" | "cancelled";
+  // True while this order holds reserved stock (set at placement).
+  stockDeducted?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -172,6 +174,8 @@ const OrderSchema = new Schema<IOrder>(
       enum: ["pending", "confirmed", "delivered", "cancelled"],
       default: "pending",
     },
+    // Stock is reserved when the order is placed and released on cancellation.
+    stockDeducted: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

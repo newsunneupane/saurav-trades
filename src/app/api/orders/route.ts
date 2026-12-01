@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
+import type { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
-import { Order, Product, Setting } from "@/lib/models";
+import { Customer, Order, Product, Setting } from "@/lib/models";
+import type { IOrder } from "@/lib/models";
+import { getSessionUser } from "@/lib/auth";
 import { isValidEmail, normalizeEmail } from "@/lib/customer-auth";
 
 interface CartLine {
@@ -27,6 +30,21 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
 
+    const normalizedEmail = normalizeEmail(customerEmail);
+
+    // Link the order to the customer account when the signed-in user is
+    // ordering with their own email. Google sign-ins have no stored Customer
+    // record, so those orders stay as guest orders.
+    const session = await getSessionUser();
+    const sessionEmail = session ? normalizeEmail(session.email) : "";
+    let customerId: Types.ObjectId | null = null;
+    if (sessionEmail && sessionEmail === normalizedEmail) {
+      const customer = await Customer.findOne({ email: sessionEmail })
+        .select("_id")
+        .lean();
+      customerId = customer?._id ?? null;
+    }
+
     const validItems: CartLine[] = [];
     for (const line of items as CartLine[]) {
       const qty = Math.max(1, Math.floor(Number(line.quantity) || 1));
@@ -48,21 +66,57 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Reserve stock now, atomically, so two shoppers cannot buy the last unit.
+    // The reservation is released when the admin cancels the order.
+    const reserved: CartLine[] = [];
+    for (const item of validItems) {
+      const res = await Product.updateOne(
+        { _id: item.productId, active: true, stock: { $gte: item.quantity } },
+        { $inc: { stock: -item.quantity } }
+      );
+
+      if (res.matchedCount === 0) {
+        for (const done of reserved) {
+          await Product.updateOne(
+            { _id: done.productId },
+            { $inc: { stock: done.quantity } }
+          );
+        }
+        return Response.json(
+          { message: `Stock for ${item.name} ran out while placing your order. Please review your cart.` },
+          { status: 400 }
+        );
+      }
+
+      reserved.push(item);
+    }
+
     const total = validItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    const normalizedEmail = normalizeEmail(customerEmail);
-
-    const order = await Order.create({
-      customerId: null,
-      customerName,
-      customerBusiness:
-        typeof customerBusiness === "string" ? customerBusiness.trim() : "",
-      customerEmail: normalizedEmail,
-      phone: customerPhone,
-      items: validItems,
-      total,
-      status: "pending",
-    });
+    let order: IOrder;
+    try {
+      order = await Order.create({
+        customerId,
+        customerName,
+        customerBusiness:
+          typeof customerBusiness === "string" ? customerBusiness.trim() : "",
+        customerEmail: normalizedEmail,
+        phone: customerPhone,
+        items: validItems,
+        total,
+        status: "pending",
+        stockDeducted: true,
+      });
+    } catch (error) {
+      // Never keep stock reserved for an order that was not saved.
+      for (const done of reserved) {
+        await Product.updateOne(
+          { _id: done.productId },
+          { $inc: { stock: done.quantity } }
+        );
+      }
+      throw error;
+    }
 
     const [whatsappSetting, storeNameSetting] = await Promise.all([
       Setting.findOne({ key: "store_whatsapp" }).lean(),

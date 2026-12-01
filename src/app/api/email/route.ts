@@ -5,7 +5,8 @@ import { Message } from "@/lib/models";
 const apiKey = process.env.BREVO_API_KEY;
 const sender = process.env.BREVO_SENDER;
 const brevoEmail = process.env.BREVO_EMAIL;
-const receiverEmail = process.env.RECEIVER_EMAIL || process.env.RECIEVER_EMAIL;
+const receiverEmail =
+  process.env.RECEIVER_EMAIL || process.env.RECIEVER_EMAIL || process.env.BREVO_EMAIL;
 const receiverName = process.env.RECEIVER_NAME || process.env.RECIEVER_NAME;
 
 export async function POST(req: NextRequest) {
@@ -31,6 +32,15 @@ export async function POST(req: NextRequest) {
 
     // 3️⃣ Send Email (best-effort, only when Brevo is configured)
     if (!apiKey || !sender || !brevoEmail || !receiverEmail) {
+      console.warn(
+        "Contact email not sent: missing Brevo configuration",
+        {
+          BREVO_API_KEY: Boolean(apiKey),
+          BREVO_SENDER: Boolean(sender),
+          BREVO_EMAIL: Boolean(brevoEmail),
+          RECEIVER_EMAIL: Boolean(receiverEmail),
+        }
+      );
       return Response.json(
         { message: "Message sent successfully" },
         { status: 200 }
