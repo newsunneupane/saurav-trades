@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    // Keep remotePatterns for defense-in-depth/documentation; the custom loader
+    // handles URL transformation and passes non-Cloudinary URLs through.
     remotePatterns: [
       {
         protocol: "https",
@@ -58,6 +62,8 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+    deviceSizes: [360, 640, 750, 828, 1080, 1200],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256],
   },
 };
 

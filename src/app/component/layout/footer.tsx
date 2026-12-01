@@ -1,5 +1,3 @@
-"use client";
-
 import { Mail, MessageCircle, MapPin, Heart } from "lucide-react";
 import Link from "next/link";
 import { buildCategoryTree } from "@/lib/utils";
@@ -54,7 +52,7 @@ export default function Footer({ categories, settings }: Props) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-[var(--ocean-on-panel-muted)] text-sm sm:text-base hover:text-[var(--ocean-accent)] transition-colors duration-300 inline-block py-1 touch-manipulation"
+                    className="inline-flex min-h-11 items-center text-[var(--ocean-on-panel-muted)] text-sm sm:text-base hover:text-[var(--ocean-accent)] transition-colors duration-300 py-1 touch-manipulation"
                   >
                     {link.label}
                   </Link>

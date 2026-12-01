@@ -6,6 +6,7 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["600", "700"],
+  display: "swap",
 });
 import Header from "./component/layout/header";
 import Footer from "./component/layout/footer";

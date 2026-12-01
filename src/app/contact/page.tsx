@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
+export const revalidate = 600;
+
 export default async function ContactPage() {
   const settings = await getSettings();
   return (

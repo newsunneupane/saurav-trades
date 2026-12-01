@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import HeroSection from "./component/herosection";
-import ProductListing from "./component/product";
 import ProductRail from "./component/product-rail";
 import Testimonials from "./component/testimonial";
 import Contact from "./component/contact";
+
+const ProductListing = dynamic(() => import("./component/product"), {
+  loading: () => <CatalogSkeleton />,
+});
 import {
   getBrands,
   getCategories,
@@ -98,8 +102,8 @@ async function HeroAsync() {
 
 async function RecommendedAsync() {
   const [featured, newest] = await Promise.all([
-    getProducts({ featured: true, limit: 8 }),
-    getProducts({ limit: 8 }),
+    getProducts({ featured: true, limit: 8, select: "card" }),
+    getProducts({ limit: 8, select: "card" }),
   ]);
   const recommended = featured.length > 0 ? featured : newest;
   return (

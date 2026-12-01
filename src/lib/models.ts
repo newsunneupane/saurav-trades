@@ -124,13 +124,15 @@ const BrandSchema = new Schema<IBrand>(
 const CategorySchema = new Schema<ICategory>(
   {
     name: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, lowercase: true, trim: true },
+    slug: { type: String, required: true, lowercase: true, trim: true, index: true },
     parentId: { type: Schema.Types.ObjectId, ref: "Category", default: null, index: true },
     sortOrder: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
+
+CategorySchema.index({ active: 1, sortOrder: 1, name: 1 });
 
 const ProductSchema = new Schema<IProduct>(
   {
@@ -152,6 +154,12 @@ const ProductSchema = new Schema<IProduct>(
 ProductSchema.index({ active: 1, featured: 1 });
 ProductSchema.index({ active: 1, createdAt: -1 });
 ProductSchema.index({ categoryIds: 1 });
+// Recommended indexes for production/catalog growth:
+// ProductSchema.index({ active: 1, categoryIds: 1, createdAt: -1 });
+// ProductSchema.index({ active: 1, brandId: 1, createdAt: -1 });
+// ProductSchema.index({ slug: 1 }, { unique: true }); // already declared on field
+// Consider a text index on name/description if server-side search volume grows:
+// ProductSchema.index({ name: "text", description: "text" });
 
 const OrderSchema = new Schema<IOrder>(
   {

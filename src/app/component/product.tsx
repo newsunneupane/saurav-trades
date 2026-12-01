@@ -6,7 +6,7 @@ import { Search, ChevronLeft, ChevronRight, ChevronDown, Package, X } from "luci
 import ProductCard from "./product-card";
 import type { BrandDTO, CategoryDTO, ProductDTO } from "@/lib/types";
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 12;
 
 interface CategoryNodeUI {
   _id: string;
@@ -135,6 +135,9 @@ export default function ProductListing({
     [brands]
   );
 
+  const hasExpandedToAllRef = useRef(false);
+  const didInitialSyncRef = useRef(false);
+
   const loadData = useCallback(async () => {
     try {
       const params = new URLSearchParams();
@@ -162,6 +165,18 @@ export default function ProductListing({
   useEffect(() => {
     if (!hasInitial) loadData();
   }, [hasInitial, loadData]);
+
+  // Category/search pages may preload a scoped subset for performance. If the
+  // user clears that scope, fetch the full catalog so filtering stays correct.
+  useEffect(() => {
+    if (!didInitialSyncRef.current || !hasInitial || hasExpandedToAllRef.current) return;
+    const wasScoped = Boolean(initialCategorySlug || initialSearchQuery);
+    if (!wasScoped) return;
+    if (selectedCategory === null && !searchQuery) {
+      hasExpandedToAllRef.current = true;
+      loadData();
+    }
+  }, [hasInitial, initialCategorySlug, initialSearchQuery, selectedCategory, searchQuery, loadData]);
 
   // Sync filter state from the URL (source of truth) or the initial props.
   useEffect(() => {
@@ -213,6 +228,7 @@ export default function ProductListing({
         setExpandedCats((prev) => new Set([...prev, ...ancestors]));
       }
     }
+    didInitialSyncRef.current = true;
   }, [
     searchParams,
     categories,
@@ -655,7 +671,7 @@ export default function ProductListing({
                 {/* Mobile filter toggle */}
                 <button
                   onClick={openDrawer}
-                  className="lg:hidden inline-flex items-center gap-1 px-3 py-2 rounded-full glass-light text-xs font-medium text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)] transition-all cursor-pointer"
+                  className="lg:hidden inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-full glass-light text-xs font-medium text-[var(--ocean-text)] hover:text-[var(--ocean-accent-dark)] transition-all cursor-pointer"
                 >
                   Categories and Brands
                   <ChevronDown size={14} aria-hidden="true" className="text-[var(--ocean-text)]" />
@@ -663,7 +679,7 @@ export default function ProductListing({
                 {hasFilters && (
                   <button
                     onClick={clearFilters}
-                    className="px-3 py-2 rounded-full bg-[var(--ocean-danger)] text-xs font-medium text-[var(--ocean-danger)] hover:bg-[var(--ocean-surface-light)] transition-all cursor-pointer flex items-center gap-1"
+                    className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-full bg-[var(--ocean-danger)] text-xs font-medium text-[var(--ocean-danger)] hover:bg-[var(--ocean-surface-light)] transition-all cursor-pointer"
                   >
                     <X size={14} aria-hidden="true" /> Clear
                   </button>
@@ -787,7 +803,7 @@ export default function ProductListing({
                         onClick={() => handlePageChange(safePage - 1)}
                         disabled={safePage === 1}
                         aria-label="Previous page"
-                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
+                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-11 min-h-11 inline-flex items-center justify-center"
                       >
                         <ChevronLeft size={18} aria-hidden="true" />
                       </button>
@@ -823,7 +839,7 @@ export default function ProductListing({
                               onClick={() => handlePageChange(item)}
                               aria-current={safePage === item ? "page" : undefined}
                               aria-label={`Go to page ${item}`}
-                              className={`px-3 py-1.5 rounded-xl cursor-pointer font-medium transition-all duration-300 text-sm ${
+                              className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1.5 rounded-xl cursor-pointer font-medium transition-all duration-300 text-sm ${
                                 safePage === item
                                   ? "bg-linear-to-r from-[var(--ocean-accent)] to-[var(--ocean-accent-dark)] text-[var(--ocean-text)] shadow-lg"
                                   : "glass-light hover:bg-green-50 text-[var(--ocean-text)]"
@@ -838,7 +854,7 @@ export default function ProductListing({
                         onClick={() => handlePageChange(safePage + 1)}
                         disabled={safePage === totalPages}
                         aria-label="Next page"
-                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-9 min-h-9 inline-flex items-center justify-center"
+                        className="p-2 rounded-xl glass-light text-[var(--ocean-text)] hover:bg-[var(--ocean-panel)] hover:text-[var(--ocean-on-panel)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed min-w-11 min-h-11 inline-flex items-center justify-center"
                       >
                         <ChevronRight size={18} aria-hidden="true" />
                       </button>

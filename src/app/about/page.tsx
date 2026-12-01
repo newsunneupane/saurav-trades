@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
+export const revalidate = 600;
+
 export default async function AboutPage() {
   const settings = await getSettings();
   return <About settings={settings} />;

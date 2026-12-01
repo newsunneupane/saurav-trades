@@ -333,7 +333,7 @@ export default function CartView() {
                           <button
                             onClick={() => updateQuantity(product.productId, product.quantity - 1)}
                             aria-label={`Decrease quantity of ${product.name}`}
-                            className="p-1.5 text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] cursor-pointer"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] cursor-pointer"
                           >
                             <Minus size={14} aria-hidden="true" />
                           </button>
@@ -343,7 +343,7 @@ export default function CartView() {
                           <button
                             onClick={() => updateQuantity(product.productId, product.quantity + 1)}
                             aria-label={`Increase quantity of ${product.name}`}
-                            className="p-1.5 text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] cursor-pointer"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-[var(--ocean-text-secondary)] hover:text-[var(--ocean-text)] cursor-pointer"
                           >
                             <Plus size={14} aria-hidden="true" />
                           </button>
@@ -356,7 +356,7 @@ export default function CartView() {
                       {/* Remove Button */}
                       <button
                         onClick={() => removeFromCart(product.productId)}
-                        className="p-2 h-fit rounded-lg text-[var(--ocean-danger)] hover:bg-[var(--ocean-surface-light)] transition-all shrink-0"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-[var(--ocean-danger)] hover:bg-[var(--ocean-surface-light)] transition-all shrink-0"
                         title="Remove from cart"
                         aria-label={`Remove ${product.name} from cart`}
                       >

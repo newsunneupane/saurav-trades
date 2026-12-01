@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const query = (q || "").trim();
 
   const [products, categories, brands] = await Promise.all([
-    getProducts({}),
+    getProducts({ search: query || undefined, select: "card" }),
     getCategories(),
     getBrands(),
   ]);

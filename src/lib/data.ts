@@ -14,7 +14,7 @@ interface PopulatedProduct {
   _id: Types.ObjectId;
   name: string;
   slug: string;
-  description: string;
+  description?: string;
   price: number;
   mrp?: number;
   brandId: { _id: Types.ObjectId; name: string; slug?: string } | Types.ObjectId;
@@ -36,7 +36,7 @@ function mapProduct(p: PopulatedProduct): ProductDTO {
     _id: String(p._id),
     name: p.name,
     slug: p.slug,
-    description: p.description,
+    description: p.description || "",
     price: p.price,
     mrp: p.mrp,
     brand: isPopulated(p.brandId)
@@ -113,7 +113,12 @@ export interface ProductsQuery {
   featured?: boolean;
   limit?: number;
   skip?: number;
+  /** "card" omits heavy fields like description for listing UIs. */
+  select?: "card" | "full";
 }
+
+const CARD_SELECT =
+  "name slug price mrp brandId categoryIds images stock featured active createdAt";
 
 export const getProducts = unstable_cache(
   async (q: ProductsQuery = {}): Promise<ProductDTO[]> => {
@@ -149,13 +154,15 @@ export const getProducts = unstable_cache(
       query.featured = true;
     }
 
-    const products = (await Product.find(query)
+    const cursor = Product.find(query)
+      .select(q.select === "card" ? CARD_SELECT : "")
       .populate("brandId", "name slug")
       .populate("categoryIds", "name slug")
       .sort({ createdAt: -1 })
       .skip(q.skip || 0)
-      .limit(q.limit || 0)
-      .lean()) as PopulatedProduct[];
+      .limit(q.limit || 0);
+
+    const products = (await cursor.lean()) as PopulatedProduct[];
 
     return products.map(mapProduct);
   },
@@ -200,6 +207,7 @@ export const getRelatedProducts = unstable_cache(
             ...baseFilter,
             categoryIds: { $in: q.categoryIds },
           })
+            .select(CARD_SELECT)
             .populate("brandId", "name slug")
             .populate("categoryIds", "name slug")
             .sort({ createdAt: -1 })
@@ -211,6 +219,7 @@ export const getRelatedProducts = unstable_cache(
             ...baseFilter,
             brandId: q.brandId,
           })
+            .select(CARD_SELECT)
             .populate("brandId", "name slug")
             .populate("categoryIds", "name slug")
             .sort({ createdAt: -1 })

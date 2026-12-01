@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconMenu2, IconX, IconShoppingCartFilled, IconChevronDown, IconUser, IconCompass, IconLogout } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useCart } from "../cartContext";
 import { buildCategoryTree, type CategoryNode } from "@/lib/utils";
 import type { CategoryDTO } from "@/lib/types";
 import type { SessionUser } from "@/lib/auth";
-import ExploreOverlay from "../explore-overlay";
 import SearchBar from "./search-bar";
 import Avatar from "./avatar";
 import { useBodyScrollLock, useFocusTrap } from "./use-focus-trap";
+
+const ExploreOverlay = dynamic(() => import("../explore-overlay"), { ssr: false });
 
 const navLinks = [
   { label: "Products", href: "/products" },

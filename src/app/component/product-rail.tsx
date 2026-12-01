@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import ProductCard from "./product-card";
 import type { ProductDTO } from "@/lib/types";

@@ -19,5 +19,8 @@ export async function GET(req: NextRequest) {
     skip: limit ? (page - 1) * limit : undefined,
   });
 
-  return Response.json({ products });
+  return Response.json(
+    { products },
+    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } }
+  );
 }

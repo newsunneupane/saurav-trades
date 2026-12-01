@@ -38,7 +38,7 @@ export default async function CategoryPageRoute({ params }: Props) {
   const cat = categories.find((c) => c.slug === slug);
   if (!cat) notFound();
 
-  const products = await getProducts();
+  const products = await getProducts({ categoryId: cat._id, select: "card" });
 
   return (
     <div className="pt-24 md:pt-28">

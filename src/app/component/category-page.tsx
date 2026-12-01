@@ -1,5 +1,3 @@
-"use client";
-
 import ProductListing from "./product";
 import Breadcrumbs from "./layout/breadcrumbs";
 import type { BrandDTO, CategoryDTO, ProductDTO } from "@/lib/types";
